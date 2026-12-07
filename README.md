@@ -60,6 +60,15 @@ The project serves as an advanced **digital workshop** where programming logic m
 
 ---
 
+### 🚀 Running the Program
+
+The main launcher and primary entry point for the system is the **`login.py`** script (executed with `python login.py`).
+
+* **First-time launch:** The `login.py` script checks for the `saks_config.json` configuration file. If the system has not been configured yet, it will prompt to automatically launch the `setup.py` wizard.
+* **Language version:** After reading the saved configuration, `login.py` automatically routes to the appropriate panel (`login_pl.py` for Polish or `login_en.py` for English).
+
+---
+
 ### 📜 Release History (Changelog)
 
 #### 🚀 Version 1.0.0 (SAKS Beta 1.0)
@@ -73,9 +82,12 @@ The project serves as an advanced **digital workshop** where programming logic m
 ---
 
 ### 🌐 Official Links & Documentation
-* 🏠 **SAKS Beta Homepage:** [kajotte-studio.com/saks_en.html](https://kajotte-studio.com/saks_en.html)
-* 📦 **Download Center (MIT Modules):** [[suspicious link removed]](https://[suspicious link removed])
-* 📑 **Release 1.0 Dossier:** [saks_v1_en.html (EN)](https://kajotte-studio.com/saks_v1_en.html)
+* **SAKS Beta Homepage:** [kajotte-studio.com/saks_en.html](https://kajotte-studio.com/saks_en.html)
+* **Download Center (MIT Modules):** [[suspicious link removed]](https://[suspicious link removed])
+* **Release 1.0 Dossier:** [saks_v1_en.html (EN)](https://kajotte-studio.com/saks_v1_en.html)
+
+---
+
 ## 💻 Requirements & Environment
 * **Python Version:** 3.9 or higher
 
@@ -146,6 +158,15 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 
 ---
 
+### 🚀 Uruchomienie programu
+
+Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`login.py`** (uruchamiany poleceniem `python login.py`).
+
+* **Pierwsze uruchomienie:** Skrypt `login.py` sprawdza obecność pliku konfiguracyjnego `saks_config.json`. Jeśli system nie został jeszcze skonfigurowany, zaproponuje automatyczne uruchomienie instalatora `setup.py`.
+* **Wersja językowa:** Po odczytaniu zapisanej konfiguracji `login.py` automatycznie przekieruje do odpowiedniego panelu (`login_pl.py` dla wersji polskiej lub `login_en.py` dla angielskiej).
+
+---
+
 ### 📜 Historia aktualizacji (Changelog)
 
 #### 🚀 Wersja 1.0.0 (SAKS Beta 1.0)
@@ -159,9 +180,11 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 ---
 
 ### 🌐 Oficjalne odnośniki i dokumentacja
-* 🏠 **Strona główna SAKS Beta:** [kajotte-studio.com/saks_pl.html](https://kajotte-studio.com/saks_pl.html)
-* 📦 **Centrum Pobierania (Moduły MIT):** [kajotte-studio.com/saks_download_pl.html](https://kajotte-studio.com/saks_download_pl.html)
-* 📑 **Karta wydania 1.0:** [saks_v1_pl.html (PL)](https://kajotte-studio.com/saks_v1_pl.html)
+* **Strona główna SAKS Beta:** [kajotte-studio.com/saks_pl.html](https://kajotte-studio.com/saks_pl.html)
+* **Centrum Pobierania (Moduły MIT):** [kajotte-studio.com/saks_download_pl.html](https://kajotte-studio.com/saks_download_pl.html)
+* **Karta wydania 1.0:** [saks_v1_pl.html (PL)](https://kajotte-studio.com/saks_v1_pl.html)
+
+---
 
 ## 💻 Wymagania i środowisko
 * **Wersja Python:** 3.9 lub nowsza
