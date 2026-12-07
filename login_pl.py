@@ -65,7 +65,7 @@ def colorize(text: str, color_attr: str) -> str:
 def clear_terminal() -> None:
     """Czyści okno terminala niezależnie od systemu operacyjnego."""
     try:
-        os.system("cls" if os.name == "nt" else "clear")
+        os.system("cls" if os.name == "nt" else "clear") # nosec B605
     except OSError:
         print("\n" * 40)
 
