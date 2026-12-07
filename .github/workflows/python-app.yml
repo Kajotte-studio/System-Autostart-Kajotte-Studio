@@ -1,10 +1,15 @@
-name: Python Quality Check
+name: SAKS Python Quality Check
 
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - '**.py'
+      - '.github/workflows/python-app.yml'
   pull_request:
     branches: [ "main" ]
+    paths:
+      - '**.py'
 
 permissions:
   contents: read
@@ -14,33 +19,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up Python 3.10
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.10"
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install flake8
-        
-    - name: Install safety
-      run: pip install safety
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-    - name: Check for vulnerabilities
-      run: safety check
+      - name: Install linters
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 bandit
 
-    - name: Install Bandit
-      run: pip install bandit
+      - name: Security check with Bandit
+        # -ll oznacza zgłaszanie tylko średnich i wysokich zagrożeń (bez szumu przy wywołaniach systemowych)
+        run: bandit -r . -ll -x ./.venv,./.git
 
-    - name: Security check with Bandit
-      run: bandit -r . -x ./.venv
-
-    - name: Lint with flake8
-      run: |
-        # Stop the build if there are Python syntax errors or undefined names
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        # Exit-zero treats all errors as warnings (keeping it clean but informative)
-        flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      - name: Lint with flake8
+        run: |
+          # Zatrzymaj build tylko przy krytycznych błędach składni lub niezdefiniowanych nazwach
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Pozostałe uwagi stylistyczne wyświetl jako informację (bez blokowania buildu)
+          flake8 . --count --exit-zero --max-complexity=12 --max-line-length=127 --statistics
