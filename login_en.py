@@ -69,7 +69,7 @@ def colorize(text: str, color_attr: str) -> str:
 def clear_terminal() -> None:
     """Clears the terminal screen across platforms."""
     try:
-        os.system("cls" if os.name == "nt" else "clear")
+        os.system("cls" if os.name == "nt" else "clear") # nosec B605
     except OSError:
         print("\n" * 40)
 
