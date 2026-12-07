@@ -43,7 +43,7 @@ The project serves as an advanced **digital workshop** where programming logic m
 - [x] testing / v0.1.0
 - [x] beta / v0.0.2
 - [x] testing / v0.2.0
-- [ ] stable / v1.0 <sub>[ Ready to download ]</sub>
+- [x] stable / v1.0 <sub>[ Ready to download ]</sub>
 
 #### What do these stages mean:
 
@@ -143,7 +143,7 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 - [x] testy / v0.1.0
 - [x] beta / v0.0.2
 - [x] testy / v0.2.0
-- [ ] stabilna / v1.0 <sub>[ Gotowa do pobierania ]</sub>
+- [x] stabilna / v1.0 <sub>[ Gotowa do pobierania ]</sub>
 
 #### Co oznaczają poszczególne etapy:
 
