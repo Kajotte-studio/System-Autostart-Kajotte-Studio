@@ -23,7 +23,7 @@
 <a name="en"></a>
 ![Python Version](https://img.shields.io/badge/python-3.9+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active%20development-green.svg)
-[![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-orange?style=flat-square)](https://kajotte-studio.com/index_saks_en.html)
+[![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-blue?style=flat-square)](https://kajotte-studio.com/index_saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 # 🇬🇧 English Version
@@ -124,7 +124,7 @@ For additional information on the toolkit’s capabilities and descriptions of s
 
 ![Python Version](https://img.shields.io/badge/python-3.9+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-aktywny%20rozwój-green.svg)
-[![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-orange?style=flat-square)](https://kajotte-studio.com/index_saks_pl.html)
+[![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-blue?style=flat-square)](https://kajotte-studio.com/index_saks_pl.html)
 <img src="https://img.shields.io/badge/Licencja-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 **System Autostart Kajotte Studio (SAKS)** to autorski, wszechstronny **ekosystem open-source** napisany w Pythonie. To kompaktowy, ale potężny multitool, który przekracza granice zwykłego skryptu, łącząc optymalizację systemową z praktyczną automatyzacją codziennych zadań.
