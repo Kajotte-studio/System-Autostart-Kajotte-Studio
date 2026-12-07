@@ -87,7 +87,7 @@ The project serves as an advanced **digital workshop** where programming logic m
 
 ## &#128394; License
 
-**System Autostart Kajotte Studio (SAKS)** is distributed under the **GNU GPLv3** license.
+**System Autostart Kajotte Studio (SAKS beta)** is distributed under the **GNU GPLv3** license.
 
 ### Key points:
 
