@@ -47,7 +47,7 @@ The project serves as an advanced **digital workshop** where programming logic m
 
 #### What do these stages mean:
 
-* **Alpha (v0.0.1):** Completed project in an internal version. All code is written according to requirements but has not yet been publicly released.
+* **Alpha (v0.0.1):** Completed project in an internal version. All code is written according to requirements but it was not published for a wide audience.
 * **Beta (v0.0.2):** Version prepared for publication. This stage follows final testing and aims to confirm stability before the official launch.
 * **✅ Stable (v1.0):** The official, fully verified release, ready for download and daily use.
 
@@ -147,7 +147,7 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 
 #### Co oznaczają poszczególne etapy:
 
-* **Alpha (v0.0.1):** Gotowy projekt w wersji wewnętrznej. Cały kod został napisany zgodnie z założeniami, ale nie był jeszcze publikowany szerokiemu gronu odbiorców.
+* **Alpha (v0.0.1):** Gotowy projekt w wersji wewnętrznej. Cały kod został napisany zgodnie z założeniami, ale nie był publikowany szerokiemu gronu odbiorców.
 * **Beta (v0.0.2):** Wersja przygotowana do publikacji. To etap po ostatecznych testach, który ma na celu potwierdzenie stabilności przed wydaniem pełnej wersji.
 * **✅ Stabilna (v1.0):** Oficjalne, w pełni sprawdzone wydanie programu, gotowe do pobrania i codziennego użytku.
 
