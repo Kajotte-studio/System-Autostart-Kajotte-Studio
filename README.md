@@ -26,7 +26,7 @@
 [![Kajotte-studio-v2](https://img.shields.io/badge/testing-v0.2.0-orange?style=flat-square)](https://kajotte-studio.com/index_saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
-#### 🇬🇧 English Version
+# 🇬🇧 English Version
 **System Autostart Kajotte Studio (SAKS)** is an original, versatile **open-source ecosystem** written in Python. It is a compact yet powerful multitool that pushes the boundaries of a standard script, merging system optimization with practical everyday automation.
 
 The project serves as an advanced **digital workshop** where programming logic meets utility. SAKS integrates a series of independent modules:
@@ -53,13 +53,31 @@ The project serves as an advanced **digital workshop** where programming logic m
 
 [^1]: System Autostart Kajotte Studio
 
+### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
+
+* **SAKS Alpha (2023):** Initial internal proof-of-concept developed since January 2023, serving as a digital workshop and testing ground.
+* **SAKS Beta (v1.0+):** Next-generation cross-platform environment (Windows, Linux, macOS) built from scratch in pure Python 3.x. It eliminates legacy overhead from Alpha, focusing on rock-solid I/O exception handling, clean code, and integration with `kajotte-studio-tools`.
+
+---
+
+### 📜 Release History (Changelog)
+
+#### 🚀 Version 1.0.0 (SAKS Beta 1.0)
+* **Release Date:** December 2026
+* **Release Scope:** Established the core cross-platform shell – startup login panel (`login.py`), interactive installer (`setup.py`), PL/EN localization, and structured `FileNotFoundError` handling.
+* **Licensing Tracks:** 
+  * Complete SAKS Beta system under **GNU GPLv3** (GitHub Releases).
+  * Standalone `login.py` module under the **MIT License** (Download Center).
+* 🔗 **[Read full SAKS Beta 1.0 Release Notes on kajotte-studio.com](https://kajotte-studio.com/saks_v1_en.html)**
+
+---
+
+### 🌐 Official Links & Documentation
+* 🏠 **SAKS Beta Homepage:** [kajotte-studio.com/saks_en.html](https://kajotte-studio.com/saks_en.html)
+* 📦 **Download Center (MIT Modules):** [[suspicious link removed]](https://[suspicious link removed])
+* 📑 **Release 1.0 Dossier:** [saks_v1_en.html (EN)](https://kajotte-studio.com/saks_v1_en.html)
 ## 💻 Requirements & Environment
 * **Python Version:** 3.9 or higher
-
-### Required Modules
-The project utilizes several key libraries:
-* **Standard Libraries:** `tkinter` (GUI), `math` (mathematical functions).
-* **External Libraries:** `psutil` (system and process monitoring), `win32gui` (Windows API via pywin32) and many others.
 
 ## 📊 Project Info
 * **Status:** Active Development
@@ -121,13 +139,32 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 * **Beta (v0.0.2):** Wersja przygotowana do publikacji. To etap po ostatecznych testach, który ma na celu potwierdzenie stabilności przed wydaniem pełnej wersji.
 * **✅ Stabilna (v1.0):** Oficjalne, w pełni sprawdzone wydanie programu, gotowe do pobrania i codziennego użytku.
 
+### 🔄 Ewolucja projektu: SAKS Alpha → SAKS Beta
+
+* **SAKS Alpha (2023):** Pierwotna wersja projektu (Proof of Concept) rozwijana od stycznia 2023 r., służąca jako cyfrowy warsztat i poligon doświadczalny.
+* **SAKS Beta (od wersji 1.0):** Nowa generacja wieloplatformowego środowiska (Windows, Linux, macOS) napisana od podstaw w czystym Pythonie 3.x. Usuwa błędy i zbędny balast wersji Alpha (m.in. obsługę e-mail), skupiając się na stabilności, odpornej obsłudze błędów wejścia/wyjścia oraz integracji z pakietem `kajotte-studio-tools`.
+
+---
+
+### 📜 Historia aktualizacji (Changelog)
+
+#### 🚀 Wersja 1.0.0 (SAKS Beta 1.0)
+* **Data publikacji:** Grudzień 2026
+* **Zakres wydania:** Utworzenie wieloplatformowego fundamentu systemu – startowy panel logowania (`login.py`), interaktywny konfigurator (`setup.py`), obsługa języków PL/EN oraz bezpieczne przechwytywanie wyjątków `FileNotFoundError`.
+* **Model dystrybucji:** 
+  * Pełny, zintegrowany system SAKS Beta na licencji **GNU GPLv3** (GitHub Releases).
+  * Samodzielny moduł logowania `login.py` na licencji **MIT** (Centrum Pobierania).
+* 🔗 **[Zobacz pełny opis wydania SAKS Beta 1.0 na kajotte-studio.com](https://kajotte-studio.com/saks_v1_pl.html)**
+
+---
+
+### 🌐 Oficjalne odnośniki i dokumentacja
+* 🏠 **Strona główna SAKS Beta:** [kajotte-studio.com/saks_pl.html](https://kajotte-studio.com/saks_pl.html)
+* 📦 **Centrum Pobierania (Moduły MIT):** [kajotte-studio.com/saks_download_pl.html](https://kajotte-studio.com/saks_download_pl.html)
+* 📑 **Karta wydania 1.0:** [saks_v1_pl.html (PL)](https://kajotte-studio.com/saks_v1_pl.html)
+
 ## 💻 Wymagania i środowisko
 * **Wersja Python:** 3.9 lub nowsza
-
-### Wymagane moduły
-Projekt wykorzystuje szereg kluczowych bibliotek:
-* **Biblioteki standardowe:** `tkinter` (interfejs graficzny), `math` (funkcje matematyczne).
-* **Biblioteki zewnętrzne:** `psutil` (monitorowanie systemu i procesów), `win32gui` (zarządzanie oknami Windows) oraz wiele innych.
 
 ## 📊 Informacje o projekcie
 * **Status:** Aktywny rozwój
