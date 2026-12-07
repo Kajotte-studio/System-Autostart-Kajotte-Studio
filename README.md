@@ -174,7 +174,7 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 
 ## &#128394; Licencja
 
-**System Autostart Kajotte Studio (SAKS)** jest udostępniany na licencji **GNU GPLv3**.
+**System Autostart Kajotte Studio (SAKS beta)** jest udostępniany na licencji **GNU GPLv3**.
 
 ### Najważniejsze zasady:
 
