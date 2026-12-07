@@ -83,7 +83,7 @@ The main launcher and primary entry point for the system is the **`login.py`** s
 
 ### 🌐 Official Links & Documentation
 * **SAKS Homepage:** [kajotte-studio.com/saks_en.html](https://kajotte-studio.com/saks_en.html)
-* **Download Center (MIT Modules):** [[suspicious link removed]](https://[suspicious link removed])
+* **Download Center (MIT Modules):** [kajotte-studio.com/saks_download_en.html](https://kajotte-studio.com/saks_download_en.html)
 * **Release 1.0 Dossier:** [saks_v1_en.html (EN)](https://kajotte-studio.com/saks_v1_en.html)
 
 ---
