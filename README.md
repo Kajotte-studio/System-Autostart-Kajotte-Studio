@@ -6,7 +6,6 @@
 
 ![GitHub repo size](https://img.shields.io/github/repo-size/Kajotte-studio/System-Autostart-Kajotte-Studio?color=blue)
 ![Top Language](https://img.shields.io/github/languages/top/Kajotte-studio/System-Autostart-Kajotte-Studio?color=blue)
-![Maintained](https://img.shields.io/badge/maintained%3F-yes-brightgreen.svg)
 ![GitHub last commit](https://img.shields.io/github/last-commit/Kajotte-studio/System-Autostart-Kajotte-Studio?color=orange)
 
 ### Python Engineering
@@ -26,7 +25,7 @@
 [![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-blue?style=flat-square)](https://kajotte-studio.com/index_saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
-# 🇬🇧 English Version
+# English Version
 **System Autostart Kajotte Studio (SAKS)** is an original, versatile **open-source ecosystem** written in Python. It is a compact yet powerful multitool that pushes the boundaries of a standard script, merging system optimization with practical everyday automation.
 
 The project serves as an advanced **digital workshop** where programming logic meets utility. SAKS integrates a series of independent modules:
@@ -120,7 +119,7 @@ For additional information on the toolkit’s capabilities and descriptions of s
 ---
 
 <a name="pl"></a>
-# 🇵🇱 POLSKA WERSJA
+# POLSKA WERSJA
 
 ![Python Version](https://img.shields.io/badge/python-3.9+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-aktywny%20rozwój-green.svg)
