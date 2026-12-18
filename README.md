@@ -55,7 +55,7 @@ The project serves as an advanced **digital workshop** where programming logic m
 ### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
 
 * **SAKS Alpha (2023):** Initial internal proof-of-concept developed since January 2023, serving as a digital workshop and testing ground.
-* **SAKS Beta (v1.0+):** Next-generation cross-platform environment (Windows, Linux, macOS) built from scratch in pure Python 3.x. It eliminates legacy overhead from Alpha, focusing on rock-solid I/O exception handling, clean code, and integration with `kajotte-studio-tools`.
+* **SAKS Beta (v1.0+):** Next-generation cross-platform environment (Windows, Linux, macOS) built from scratch in pure Python 3.10+. It eliminates legacy overhead from Alpha, focusing on rock-solid I/O exception handling, clean code, and integration with `kajotte-studio-tools`.
 
 ---
 
@@ -153,7 +153,7 @@ Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowani
 ### 🔄 Ewolucja projektu: SAKS Alpha → SAKS Beta
 
 * **SAKS Alpha (2023):** Pierwotna wersja projektu (Proof of Concept) rozwijana od stycznia 2023 r., służąca jako cyfrowy warsztat i poligon doświadczalny.
-* **SAKS Beta (od wersji 1.0):** Nowa generacja wieloplatformowego środowiska (Windows, Linux, macOS) napisana od podstaw w czystym Pythonie 3.x. Usuwa błędy i zbędny balast wersji Alpha (m.in. obsługę e-mail), skupiając się na stabilności, odpornej obsłudze błędów wejścia/wyjścia oraz integracji z pakietem `kajotte-studio-tools`.
+* **SAKS Beta (od wersji 1.0):** Nowa generacja wieloplatformowego środowiska (Windows, Linux, macOS) napisana od podstaw w czystym Pythonie 3.10+. Usuwa błędy i zbędny balast wersji Alpha (m.in. obsługę e-mail), skupiając się na stabilności, odpornej obsłudze błędów wejścia/wyjścia oraz integracji z pakietem `kajotte-studio-tools`.
 
 ---
 
