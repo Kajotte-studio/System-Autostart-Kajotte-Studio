@@ -9,7 +9,7 @@
 ![GitHub last commit](https://img.shields.io/github/last-commit/Kajotte-studio/System-Autostart-Kajotte-Studio?color=orange)
 
 ### Python Engineering
-* **Compatibility:** Optimized for Python 3.9+.
+* **Compatibility:** Optimized for Python 3.10+.
 * **Structure:** Clean, PEP 8 compliant code designed for scalability.
 
 ![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?logo=dependabot)
