@@ -31,12 +31,13 @@ from pathlib import Path
 import platform
 import queue
 import re
-import subprocess # nosec B404
+import subprocess  # nosec B404
 import sys
 import sysconfig
 import threading
 from typing import Any, Callable, Optional
 import urllib.error
+import urllib.parse
 import urllib.request
 
 try:
@@ -56,7 +57,7 @@ except (ImportError, OSError):
     TK_AVAILABLE = False
 
 
-# Minimalna wersja wymagana przez kod SAKS Beta (stała niezależna od nowych wydań)
+# Minimalna wersja wymagana przez kod SAKS Beta (stała niezależna od wydań)
 # Minimum version required by SAKS Beta code (constant across future releases)
 MIN_PYTHON = (3, 11)
 MIN_PYTHON_FOR_LATEST_PIP = (3, 10)
@@ -71,6 +72,7 @@ _SUPPORT_YEARS = 5
 
 PYPI_PIP_URL = "https://pypi.org/pypi/pip/json"
 EOL_API_URL = "https://endoflife.date/api/python.json"
+USER_AGENT = "SAKS-Beta-EnvCheck/1.4"
 NETWORK_TIMEOUT_SEC = 6
 PYTHON_CHECK_TIMEOUT_SEC = 4
 PIP_UPGRADE_TIMEOUT_SEC = 120
@@ -99,7 +101,8 @@ PALETTE = {
     "text_muted": "#8b949e",
 }
 
-# Teksty interfejsu i komunikatów (PL / EN) / Interface and message strings (PL / EN)
+# Teksty interfejsu i komunikatów (PL / EN)
+# Interface and message strings (PL / EN)
 UI_TEXTS = {
     "pl": {
         "title": "SAKS Beta — Środowisko i pip",
@@ -141,24 +144,28 @@ UI_TEXTS = {
         "pep668_inactive_venv": "nie dotyczy (aktywne środowisko wirtualne)",
         "pep668_clear": "nieaktywne (brak znacznika EXTERNALLY-MANAGED)",
         "pip_compat_yes": "zgodna z aktywną wersją Pythona",
-        "pip_compat_no": "niedostępna (najnowszy pip wymaga Pythona {min_pip}+)",
+        "pip_compat_no": (
+            "niedostępna (najnowszy pip wymaga Pythona {min_pip}+)"
+        ),
         "hint_py_old": (
-            "Wymagany jest Python w wersji {min} lub nowszej (zalecana: {rec}), "
-            "aby uruchamiać SAKS Beta i bezpiecznie aktualizować pakiet pip."
+            "Wymagany jest Python w wersji {min} lub nowszej (zalecana: "
+            "{rec}), aby uruchamiać SAKS Beta i bezpiecznie aktualizować "
+            "pakiet pip."
         ),
         "hint_py_eol": (
-            "Aktywna wersja Pythona ({ver}) osiągnęła koniec wsparcia (EOL) i nie "
-            "otrzymuje już poprawek bezpieczeństwa. Zalecana jest aktualizacja do "
-            "wersji {min}+ (optymalnie {rec})."
+            "Aktywna wersja Pythona ({ver}) osiągnęła koniec wsparcia "
+            "(EOL) i nie otrzymuje już poprawek bezpieczeństwa. Zalecana "
+            "jest aktualizacja do wersji {min}+ (optymalnie {rec})."
         ),
         "hint_py_patch": (
             "W aktywnej gałęzi dostępna jest nowsza poprawka bezpieczeństwa: "
             "Python {latest} (zainstalowana: {current})."
         ),
         "hint_pep668": (
-            "Ten interpreter Python jest zarządzany przez system operacyjny (PEP 668). "
-            "Nie zaleca się używania flagi --break-system-packages. Zalecane jest "
-            "utworzenie środowiska wirtualnego:\n"
+            "Ten interpreter Python jest zarządzany przez system operacyjny "
+            "(PEP 668). Nie zaleca się używania flagi "
+            "--break-system-packages. Zalecane jest utworzenie środowiska "
+            "wirtualnego:\n"
             "  {venv_cmd}\n"
             "  {act_cmd}"
         ),
@@ -167,8 +174,9 @@ UI_TEXTS = {
             "poleceniem: conda update pip"
         ),
         "hint_tk": (
-            "Moduł tkinter jest niedostępny (wymagany do uruchomienia interfejsu "
-            "graficznego). Należy zainstalować odpowiedni pakiet systemowy:\n"
+            "Moduł tkinter jest niedostępny (wymagany do uruchomienia "
+            "interfejsu graficznego). Należy zainstalować odpowiedni pakiet "
+            "systemowy:\n"
             "  Debian/Ubuntu: sudo apt install python3-tk\n"
             "  Fedora:        sudo dnf install python3-tkinter\n"
             "  Arch Linux:    sudo pacman -S tk"
@@ -181,22 +189,31 @@ UI_TEXTS = {
         "copy_ok": "Raport został skopiowany do schowka.",
         "confirm_check_title": "Weryfikacja wersji online",
         "confirm_check_body": (
-            "Czy nawiązać połączenie z PyPI (https://pypi.org) oraz endoflife.date "
-            "w celu sprawdzenia najnowszych wersji Pythona i pakietu pip?\n\n"
+            "Czy nawiązać połączenie z PyPI (https://pypi.org) oraz "
+            "endoflife.date w celu sprawdzenia najnowszych wersji Pythona "
+            "i pakietu pip?\n\n"
             "Obecny Python: {py_ver}\n"
             "Obecny pip:    {current}\n\n"
-            "W trybie offline test wersji Pythona zostanie automatycznie pominięty."
+            "W trybie offline test wersji Pythona zostanie automatycznie "
+            "pominięty."
         ),
-        "checking_pip": "Trwa sprawdzanie najnowszej wersji Pythona i pakietu pip...",
-        "check_failed": "Nie udało się zweryfikować wersji pakietu pip w PyPI:\n{err}",
-        "pip_up_to_date": "Zainstalowana wersja pakietu pip ({current}) jest aktualna.",
+        "checking_pip": (
+            "Trwa sprawdzanie najnowszej wersji Pythona i pakietu pip..."
+        ),
+        "check_failed": (
+            "Nie udało się zweryfikować wersji pakietu pip w PyPI:\n{err}"
+        ),
+        "pip_up_to_date": (
+            "Zainstalowana wersja pakietu pip ({current}) jest aktualna."
+        ),
         "pip_newer_local": (
-            "Zainstalowana wersja pakietu pip ({current}) jest nowsza od najnowszego "
-            "wydania stabilnego w PyPI ({latest})."
+            "Zainstalowana wersja pakietu pip ({current}) jest nowsza od "
+            "najnowszego wydania stabilnego w PyPI ({latest})."
         ),
         "pip_req_python_incompatible": (
-            "Dostępna jest nowsza wersja pakietu pip ({latest}), jednak wymaga ona "
-            "Pythona ({req}). Aktywna wersja to {py} — aktualizacja została pominięta."
+            "Dostępna jest nowsza wersja pakietu pip ({latest}), jednak "
+            "wymaga ona Pythona ({req}). Aktywna wersja to {py} — "
+            "aktualizacja została pominięta."
         ),
         "pip_update_available": (
             "Dostępna jest aktualizacja pakietu pip:\n\n"
@@ -205,7 +222,9 @@ UI_TEXTS = {
             "  Interpreter:     {py_exec}\n\n"
             "Czy wykonać aktualizację teraz?"
         ),
-        "upgrading_pip": "Trwa aktualizacja pakietu pip za pomocą '{py_exec} -m pip'...",
+        "upgrading_pip": (
+            "Trwa aktualizacja pakietu pip za pomocą '{py_exec} -m pip'..."
+        ),
         "upgrade_log_header": "Polecenie: {cmd}",
         "upgrade_ok": "Pakiet pip został zaktualizowany: {old} -> {new}.",
         "upgrade_failed": (
@@ -214,7 +233,8 @@ UI_TEXTS = {
         ),
         "upgrade_skipped": "Aktualizacja pakietu pip została pominięta.",
         "cli_ask_check": (
-            "Czy sprawdzić online najnowsze wersje Pythona i pakietu pip? [t/N]: "
+            "Czy sprawdzić online najnowsze wersje Pythona i pakietu pip? "
+            "[t/N]: "
         ),
         "cli_ask_upgrade": (
             "Czy zaktualizować pakiet pip z wersji {current} do {latest} "
@@ -224,7 +244,8 @@ UI_TEXTS = {
         "cli_continue": "Operacja zakończona bez modyfikacji pakietu pip.",
         "cli_aborted": "\nOperacja została przerwana przez użytkownika.",
         "cli_strict_fail": (
-            "Błąd: wersja Pythona ({py}) nie spełnia minimalnego wymagania ({min})."
+            "Błąd: wersja Pythona ({py}) nie spełnia minimalnego "
+            "wymagania ({min})."
         ),
         "cli_pip_unavailable": (
             "Pakiet pip nie jest zainstalowany w aktywnym interpreterze — "
@@ -238,16 +259,27 @@ UI_TEXTS = {
             "Aktywna wersja Pythona ({py}) nie spełnia wymogu najnowszego "
             "pakietu pip ({min_pip}+) — krok został pominięty."
         ),
-        "cli_py_online_latest": "Najnowszy stabilny Python (endoflife.date): {latest}",
-        "cli_py_online_eol": "Koniec wsparcia aktywnej gałęzi ({cycle}): {eol}",
-        "cli_py_offline": "Tryb offline: pominięto test najnowszej wersji Pythona.",
+        "cli_py_online_latest": (
+            "Najnowszy stabilny Python (endoflife.date): {latest}"
+        ),
+        "cli_py_online_eol": (
+            "Koniec wsparcia aktywnej gałęzi ({cycle}): {eol}"
+        ),
+        "cli_py_offline": (
+            "Tryb offline: pominięto test najnowszej wersji Pythona."
+        ),
         "status_ready": "Gotowe (wykonano wyłącznie diagnostykę lokalną).",
         "status_refreshed": "Odświeżono diagnostykę lokalną ({time}).",
         "status_checking": "Trwa sprawdzanie wersji Pythona i pakietu pip...",
         "status_upgrading": "Trwa aktualizacja pakietu pip...",
         "status_done": "Zakończono.",
-        "tk_missing_fallback": "Moduł tkinter jest niedostępny — uruchomiono tryb konsolowy.",
-        "gui_fallback": "Środowisko graficzne jest niedostępne — uruchomiono tryb konsolowy.",
+        "tk_missing_fallback": (
+            "Moduł tkinter jest niedostępny — uruchomiono tryb konsolowy."
+        ),
+        "gui_fallback": (
+            "Środowisko graficzne jest niedostępne — uruchomiono tryb "
+            "konsolowy."
+        ),
     },
     "en": {
         "title": "SAKS Beta — Environment & pip",
@@ -289,24 +321,26 @@ UI_TEXTS = {
         "pep668_inactive_venv": "not enforced (virtual environment active)",
         "pep668_clear": "inactive (no EXTERNALLY-MANAGED marker)",
         "pip_compat_yes": "compatible with active Python version",
-        "pip_compat_no": "unavailable (latest pip requires Python {min_pip}+)",
+        "pip_compat_no": (
+            "unavailable (latest pip requires Python {min_pip}+)"
+        ),
         "hint_py_old": (
             "Python {min} or newer is required (recommended: {rec}) to run "
             "SAKS Beta and keep pip securely updated."
         ),
         "hint_py_eol": (
-            "The active Python version ({ver}) has reached end-of-life (EOL) and "
-            "no longer receives security fixes. Upgrading to version {min}+ "
-            "(preferably {rec}) is recommended."
+            "The active Python version ({ver}) has reached end-of-life (EOL) "
+            "and no longer receives security fixes. Upgrading to version "
+            "{min}+ (preferably {rec}) is recommended."
         ),
         "hint_py_patch": (
             "A newer security patch is available for the active branch: "
             "Python {latest} (installed: {current})."
         ),
         "hint_pep668": (
-            "This Python interpreter is managed by the operating system (PEP 668). "
-            "Using --break-system-packages is not recommended. Create a virtual "
-            "environment instead:\n"
+            "This Python interpreter is managed by the operating system "
+            "(PEP 668). Using --break-system-packages is not recommended. "
+            "Create a virtual environment instead:\n"
             "  {venv_cmd}\n"
             "  {act_cmd}"
         ),
@@ -329,15 +363,20 @@ UI_TEXTS = {
         "copy_ok": "Report copied to clipboard.",
         "confirm_check_title": "Online version check",
         "confirm_check_body": (
-            "Connect to PyPI (https://pypi.org) and endoflife.date to check for "
-            "the latest Python and pip releases?\n\n"
+            "Connect to PyPI (https://pypi.org) and endoflife.date to check "
+            "for the latest Python and pip releases?\n\n"
             "Current Python: {py_ver}\n"
             "Current pip:    {current}\n\n"
-            "When offline, the Python version check will be skipped automatically."
+            "When offline, the Python version check will be skipped "
+            "automatically."
         ),
-        "checking_pip": "Checking the latest Python and pip releases online...",
+        "checking_pip": (
+            "Checking the latest Python and pip releases online..."
+        ),
         "check_failed": "Failed to verify the pip version on PyPI:\n{err}",
-        "pip_up_to_date": "The installed pip version ({current}) is up to date.",
+        "pip_up_to_date": (
+            "The installed pip version ({current}) is up to date."
+        ),
         "pip_newer_local": (
             "The installed pip version ({current}) is newer than the latest "
             "stable release on PyPI ({latest})."
@@ -361,7 +400,9 @@ UI_TEXTS = {
             "{details}"
         ),
         "upgrade_skipped": "pip upgrade skipped.",
-        "cli_ask_check": "Check online for the latest Python and pip releases? [y/N]: ",
+        "cli_ask_check": (
+            "Check online for the latest Python and pip releases? [y/N]: "
+        ),
         "cli_ask_upgrade": (
             "Upgrade pip from {current} to {latest} in interpreter "
             "'{py_exec}'? [y/N]: "
@@ -370,7 +411,8 @@ UI_TEXTS = {
         "cli_continue": "Completed without modifying pip.",
         "cli_aborted": "\nOperation interrupted by user.",
         "cli_strict_fail": (
-            "Error: Python version ({py}) does not meet the minimum requirement ({min})."
+            "Error: Python version ({py}) does not meet the minimum "
+            "requirement ({min})."
         ),
         "cli_pip_unavailable": (
             "pip is not installed in the active interpreter — step skipped."
@@ -383,24 +425,32 @@ UI_TEXTS = {
             "Active Python version ({py}) does not meet the requirement for "
             "the latest pip ({min_pip}+) — step skipped."
         ),
-        "cli_py_online_latest": "Latest stable Python (endoflife.date): {latest}",
-        "cli_py_online_eol": "End of support for active branch ({cycle}): {eol}",
+        "cli_py_online_latest": (
+            "Latest stable Python (endoflife.date): {latest}"
+        ),
+        "cli_py_online_eol": (
+            "End of support for active branch ({cycle}): {eol}"
+        ),
         "cli_py_offline": "Offline mode: Python latest-version check skipped.",
         "status_ready": "Ready (local diagnostics completed).",
         "status_refreshed": "Local diagnostics refreshed ({time}).",
         "status_checking": "Checking latest Python and pip versions...",
         "status_upgrading": "Upgrading pip...",
         "status_done": "Completed.",
-        "tk_missing_fallback": "tkinter module is unavailable — switching to console mode.",
-        "gui_fallback": "Graphical display is unavailable — switching to console mode.",
+        "tk_missing_fallback": (
+            "tkinter module is unavailable — switching to console mode."
+        ),
+        "gui_fallback": (
+            "Graphical display is unavailable — switching to console mode."
+        ),
     },
 }
 
 
 def _normalize_lang(raw: Optional[str]) -> Optional[str]:
     """
-    PL: Normalizuje kod języka (pl / en, w tym warianty typu en-US, pl_PL, english).
-    EN: Normalizes a language code (pl / en, including variants such as en-US, pl_PL, english).
+    PL: Normalizuje kod języka (pl / en, np. en-US, pl_PL, english).
+    EN: Normalizes a language code (pl / en, e.g. en-US, pl_PL, english).
     """
     if not raw:
         return None
@@ -414,8 +464,8 @@ def _normalize_lang(raw: Optional[str]) -> Optional[str]:
 
 def _resolve_lang(lang_opt: Optional[str], lang_pos: Optional[str]) -> str:
     """
-    PL: Wybiera język na podstawie flagi --lang/-l, argumentu pozycyjnego lub zmiennej SAKS_LANG.
-    EN: Selects the language from --lang/-l, positional argument, or the SAKS_LANG variable.
+    PL: Wybiera język z flagi --lang/-l, argumentu pozycyjnego lub SAKS_LANG.
+    EN: Selects the language from --lang/-l, positional arg, or SAKS_LANG.
     """
     for candidate in (lang_opt, lang_pos, os.environ.get("SAKS_LANG")):
         normalized = _normalize_lang(candidate)
@@ -452,7 +502,7 @@ class EnvReport:
     @property
     def can_upgrade_pip(self) -> bool:
         """
-        PL: Zwraca True, jeśli środowisko pozwala na bezpieczną aktualizację pakietu pip.
+        PL: Zwraca True, gdy można bezpiecznie zaktualizować pakiet pip.
         EN: Returns True when the environment allows a safe pip upgrade.
         """
         return (
@@ -464,7 +514,7 @@ class EnvReport:
 
 def _fmt_ver(ver: tuple[int, ...]) -> str:
     """
-    PL: Formatuje krotkę numeru wersji do postaci tekstowej rozdzielonej kropkami.
+    PL: Formatuje krotkę numeru wersji do postaci tekstowej rozdzielonej kropką.
     EN: Formats a version tuple as a dot-separated string.
     """
     return ".".join(str(part) for part in ver)
@@ -473,7 +523,7 @@ def _fmt_ver(ver: tuple[int, ...]) -> str:
 def _parse_version(version_str: str) -> tuple[tuple[int, ...], bool]:
     """
     PL: Parsuje ciąg wersji do krotki liczb oraz flagi wydania stabilnego.
-    EN: Parses a version string into a numeric tuple and a stable-release flag.
+    EN: Parses a version string into a numeric tuple and a stable flag.
     """
     match = re.match(r"^\s*v?(\d+(?:\.\d+)*)(.*)$", version_str.strip())
     if not match:
@@ -539,8 +589,8 @@ def _get_dynamic_thresholds() -> tuple[tuple[int, int], tuple[int, int]]:
     """
     PL: Wylicza (najwyższa_wersja_EOL, szacowana_najnowsza_wersja) na podstawie
         bieżącej daty i 5-letniego cyklu wsparcia Pythona 3.x.
-    EN: Computes (highest_EOL_version, estimated_latest_version) from the current
-        date and the 5-year Python 3.x support cycle.
+    EN: Computes (highest_EOL_version, estimated_latest_version) from the
+        current date and the 5-year Python 3.x support cycle.
     """
     now = datetime.now()
     latest_release_year = now.year if now.month >= 10 else now.year - 1
@@ -558,8 +608,8 @@ def _classify_python(
     PL: Klasyfikuje wersję Pythona dynamicznie względem wymagań SAKS, kalendarza
         wydawniczego oraz (gdy dostępne online) danych z endoflife.date.
         Zwraca krotkę: (status, zalecana_wersja).
-    EN: Dynamically classifies the Python version against SAKS requirements, the
-        release calendar, and (when available online) endoflife.date data.
+    EN: Dynamically classifies the Python version against SAKS requirements,
+        the release calendar, and (when available online) endoflife.date data.
         Returns a tuple: (status, recommended_version).
     """
     ver_mm = py_tuple[:2]
@@ -578,7 +628,9 @@ def _classify_python(
         eol_val = online_cycle.get("eol")
         if eol_val is True:
             return "eol", recommended_str
-        if isinstance(eol_val, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", eol_val):
+        if isinstance(eol_val, str) and re.match(
+            r"^\d{4}-\d{2}-\d{2}$", eol_val
+        ):
             today_str = datetime.now().strftime("%Y-%m-%d")
             if today_str >= eol_val:
                 return "eol", recommended_str
@@ -601,7 +653,7 @@ def _classify_python(
 
 def _detect_pep668() -> tuple[bool, Optional[str]]:
     """
-    PL: Wykrywa obecność znacznika EXTERNALLY-MANAGED zgodnie ze specyfikacją PEP 668.
+    PL: Wykrywa obecność znacznika EXTERNALLY-MANAGED zgodnie z PEP 668.
     EN: Detects the EXTERNALLY-MANAGED marker according to PEP 668.
     """
     candidates: list[Path] = []
@@ -623,16 +675,36 @@ def _detect_pep668() -> tuple[bool, Optional[str]]:
 
 def _no_window_flags() -> int:
     """
-    PL: Zwraca flagę ukrycia okna konsoli dla procesów potomnych w systemie Windows.
+    PL: Zwraca flagę ukrycia okna konsoli dla procesów potomnych w Windows.
     EN: Returns the subprocess flag that suppresses console windows on Windows.
     """
-    return int(getattr(subprocess, "CREATE_NO_WINDOW", 0)) if os.name == "nt" else 0
+    if os.name != "nt":
+        return 0
+    return int(getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def _open_https_json(url: str, timeout: int) -> Any:
+    """
+    PL: Pobiera dane JSON wyłącznie przez zweryfikowany schemat HTTPS.
+    EN: Fetches JSON data strictly over a verified HTTPS scheme.
+    """
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        raise ValueError("Unsupported URL scheme: {}".format(url))
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": USER_AGENT},
+    )
+    # (PL) Schemat URL zweryfikowany wyżej (wyłącznie HTTPS).
+    # (EN) URL scheme verified above (HTTPS only).
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
+        return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 
 def _detect_pip_version_subprocess() -> Optional[str]:
     """
-    PL: Odczytuje wersję pakietu pip bezpośrednio przez 'sys.executable -m pip --version'.
-    EN: Reads the pip version directly via 'sys.executable -m pip --version'.
+    PL: Odczytuje wersję pip przez 'sys.executable -m pip --version'.
+    EN: Reads the pip version via 'sys.executable -m pip --version'.
     """
     try:
         result = subprocess.run(
@@ -645,7 +717,7 @@ def _detect_pip_version_subprocess() -> Optional[str]:
             timeout=10,
             check=False,
             creationflags=_no_window_flags(),
-        ) # nosec B603
+        )  # nosec B603
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -657,10 +729,10 @@ def _detect_pip_version_subprocess() -> Optional[str]:
 
 def _detect_pip_version(prefer_subprocess: bool = True) -> Optional[str]:
     """
-    PL: Odczytuje wersję pakietu pip dla aktywnego interpretera bez dostępu do sieci.
-        Domyślnie odpytuje proces potomny, aby uniknąć nieaktualnego cache importlib.
+    PL: Odczytuje wersję pakietu pip dla aktywnego interpretera offline.
+        Domyślnie odpytuje proces potomny, aby uniknąć cache importlib.
     EN: Reads the installed pip version for the active interpreter offline.
-        Queries a subprocess by default to avoid stale importlib metadata caches.
+        Queries a subprocess by default to avoid stale importlib caches.
     """
     if prefer_subprocess:
         version = _detect_pip_version_subprocess()
@@ -671,7 +743,11 @@ def _detect_pip_version(prefer_subprocess: bool = True) -> Optional[str]:
         try:
             importlib.invalidate_caches()
             return importlib_metadata.version("pip")
-        except Exception:
+        except (
+            importlib_metadata.PackageNotFoundError,
+            OSError,
+            ValueError,
+        ):
             pass
 
     if not prefer_subprocess:
@@ -681,8 +757,8 @@ def _detect_pip_version(prefer_subprocess: bool = True) -> Optional[str]:
 
 def _venv_commands() -> tuple[str, str]:
     """
-    PL: Zwraca polecenia utworzenia i aktywacji środowiska venv dla bieżącego systemu.
-    EN: Returns venv creation and activation commands for the current operating system.
+    PL: Zwraca polecenia utworzenia i aktywacji venv dla bieżącego systemu.
+    EN: Returns venv creation and activation commands for the current OS.
     """
     if os.name == "nt":
         return "py -m venv .venv", r".venv\Scripts\activate"
@@ -730,25 +806,21 @@ def fetch_latest_python_info(
     timeout: int = PYTHON_CHECK_TIMEOUT_SEC,
 ) -> tuple[Optional[str], Optional[dict[str, Any]], Optional[str]]:
     """
-    PL: Pobiera z endoflife.date informację o najnowszym stabilnym wydaniu Pythona
-        oraz aktywnej gałęzi (cycle, eol, latest).
-        W trybie offline zwraca (None, None, opis_błędu) bez przerywania działania.
+    PL: Pobiera z endoflife.date informację o najnowszym stabilnym wydaniu
+        Pythona oraz aktywnej gałęzi (cycle, eol, latest).
+        W trybie offline zwraca (None, None, opis_błędu) bez przerywania pracy.
     EN: Fetches the latest stable Python release and active branch lifecycle
         metadata from endoflife.date. Returns (None, None, error) when offline.
     """
-    req = urllib.request.Request(
-        EOL_API_URL,
-        headers={"User-Agent": "SAKS-Beta-EnvCheck/1.4"},
-    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            cycles = json.loads(resp.read().decode("utf-8", errors="replace"))
+        cycles = _open_https_json(EOL_API_URL, timeout=timeout)
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as err:
         return None, None, str(err)
 
     if not isinstance(cycles, list) or not cycles:
         return None, None, "Invalid endoflife.date response payload."
 
+    today_str = datetime.now().strftime("%Y-%m-%d")
     active_cycle_str = "{}.{}".format(sys.version_info[0], sys.version_info[1])
     current_info: Optional[dict[str, Any]] = None
     latest_overall: Optional[str] = None
@@ -758,8 +830,25 @@ def fetch_latest_python_info(
             continue
         if item.get("cycle") == active_cycle_str:
             current_info = item
-        if latest_overall is None and isinstance(item.get("latest"), str):
-            latest_overall = item["latest"].strip()
+        raw_latest = item.get("latest")
+        if not isinstance(raw_latest, str) or not raw_latest.strip():
+            continue
+        candidate = raw_latest.strip()
+        _cand_nums, is_stable = _parse_version(candidate)
+        if not is_stable:
+            continue
+        release_date = item.get("releaseDate")
+        if (
+            isinstance(release_date, str)
+            and re.match(r"^\d{4}-\d{2}-\d{2}$", release_date)
+            and release_date > today_str
+        ):
+            continue
+        if (
+            latest_overall is None
+            or _compare_versions(candidate, latest_overall) > 0
+        ):
+            latest_overall = candidate
 
     return latest_overall, current_info, None
 
@@ -773,22 +862,20 @@ def fetch_latest_pip_version(
     EN: Fetches the latest pip release metadata from PyPI.
         Returns a tuple: (latest_version, requires_python, error_message).
     """
-    req = urllib.request.Request(
-        PYPI_PIP_URL,
-        headers={"User-Agent": "SAKS-Beta-EnvCheck/1.4"},
-    )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+        payload = _open_https_json(PYPI_PIP_URL, timeout=timeout)
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as err:
         return None, None, str(err)
 
-    info = payload.get("info", {}) if isinstance(payload, dict) else {}
+    raw_info = payload.get("info") if isinstance(payload, dict) else None
+    info = raw_info if isinstance(raw_info, dict) else {}
     latest = info.get("version")
     requires_python = info.get("requires_python")
     if not isinstance(latest, str) or not latest.strip():
         return None, None, "Invalid PyPI response payload."
-    req_py = requires_python.strip() if isinstance(requires_python, str) else None
+    req_py = (
+        requires_python.strip() if isinstance(requires_python, str) else None
+    )
     return latest.strip(), req_py, None
 
 
@@ -797,8 +884,8 @@ def upgrade_pip(
     on_line: Optional[Callable[[str], None]] = None,
 ) -> tuple[bool, str]:
     """
-    PL: Aktualizuje pakiet pip wyłącznie dla aktywnego interpretera i opcjonalnie
-        przekazuje kolejne linie wyjścia do funkcji zwrotnej on_line.
+    PL: Aktualizuje pakiet pip wyłącznie dla aktywnego interpretera i
+        opcjonalnie przekazuje kolejne linie wyjścia do callbacku on_line.
     EN: Upgrades pip strictly for the active interpreter and optionally streams
         output lines to the on_line callback.
     """
@@ -825,7 +912,7 @@ def upgrade_pip(
             bufsize=1,
             env=env,
             creationflags=_no_window_flags(),
-        ) # nosec B603
+        )  # nosec B603
     except OSError as err:
         return False, str(err)
 
@@ -888,7 +975,10 @@ def _build_report_segments(
         "recommended": (t["py_status_recommended"], "ok"),
         "supported": (t["py_status_supported"].format(rec=rec_str), "ok"),
         "eol": (t["py_status_eol"].format(min=min_str, rec=rec_str), "warn"),
-        "unsupported": (t["py_status_unsupported"].format(min=min_str), "danger"),
+        "unsupported": (
+            t["py_status_unsupported"].format(min=min_str),
+            "danger",
+        ),
     }
     py_status_text, py_tag = py_status_map[py_status]
 
@@ -902,7 +992,9 @@ def _build_report_segments(
         pep_text = t["pep668_clear"]
         pep_tag = "ok"
 
-    pip_text = report.pip_version if report.pip_version else t["val_not_installed"]
+    pip_text = (
+        report.pip_version if report.pip_version else t["val_not_installed"]
+    )
     pip_tag = "ok" if report.pip_version else "warn"
 
     if report.python_supports_latest_pip:
@@ -918,11 +1010,21 @@ def _build_report_segments(
         ("{:<24} {}\n".format(t["lbl_arch"], report.os_arch), "doc"),
         ("{:<24} {}\n\n".format(t["lbl_impl"], report.python_impl), "doc"),
         ("=== {} ===\n".format(t["sec_python"]), "heading"),
-        ("{:<24} {} ({})\n".format(t["lbl_python"], report.python_version, py_status_text), py_tag),
+        (
+            "{:<24} {} ({})\n".format(
+                t["lbl_python"], report.python_version, py_status_text
+            ),
+            py_tag,
+        ),
     ]
 
     if py_online_latest:
-        seg.append(("{:<24} {}\n".format(t["lbl_py_latest"], py_online_latest), "muted"))
+        seg.append(
+            (
+                "{:<24} {}\n".format(t["lbl_py_latest"], py_online_latest),
+                "muted",
+            )
+        )
     if isinstance(py_online_cycle, dict):
         branch_latest = py_online_cycle.get("latest")
         if isinstance(branch_latest, str) and branch_latest.strip():
@@ -932,15 +1034,26 @@ def _build_report_segments(
                 else "warn"
             )
             seg.append(
-                ("{:<24} {}\n".format(t["lbl_py_branch"], branch_latest.strip()), branch_tag)
+                (
+                    "{:<24} {}\n".format(
+                        t["lbl_py_branch"], branch_latest.strip()
+                    ),
+                    branch_tag,
+                )
             )
         eol_val = py_online_cycle.get("eol")
         if isinstance(eol_val, str) and eol_val.strip():
-            seg.append(("{:<24} {}\n".format(t["lbl_py_eol"], eol_val.strip()), "muted"))
+            seg.append(
+                (
+                    "{:<24} {}\n".format(t["lbl_py_eol"], eol_val.strip()),
+                    "muted",
+                )
+            )
 
     seg.extend(
         [
-            ("{:<24} {}\n".format(t["lbl_exec"], report.python_executable), "muted"),
+            ("{:<24} {}\n".format(t["lbl_exec"], report.python_executable),
+             "muted"),
             ("{:<24} {}\n".format(t["lbl_prefix"], report.sys_prefix), "muted"),
             (
                 "{:<24} {}\n\n".format(
@@ -958,24 +1071,37 @@ def _build_report_segments(
             ),
             (
                 "{:<24} {}\n".format(
-                    t["lbl_conda"], t["val_yes"] if report.is_conda else t["val_no"]
+                    t["lbl_conda"],
+                    t["val_yes"] if report.is_conda else t["val_no"],
                 ),
                 "doc",
             ),
             ("{:<24} {}\n\n".format(t["lbl_pep668"], pep_text), pep_tag),
             ("=== {} ===\n".format(t["sec_pip"]), "heading"),
             ("{:<24} {}\n".format(t["lbl_pip"], pip_text), pip_tag),
-            ("{:<24} {}\n\n".format(t["lbl_pip_compat"], compat_text), compat_tag),
+            (
+                "{:<24} {}\n\n".format(t["lbl_pip_compat"], compat_text),
+                compat_tag,
+            ),
             ("=== {} ===\n".format(t["sec_hints"]), "heading"),
         ]
     )
 
     hints: list[tuple[str, str]] = []
     if py_status == "unsupported":
-        hints.append((t["hint_py_old"].format(min=min_str, rec=rec_str), "danger"))
+        hints.append(
+            (t["hint_py_old"].format(min=min_str, rec=rec_str), "danger")
+        )
     elif py_status == "eol":
         hints.append(
-            (t["hint_py_eol"].format(ver=report.python_version, min=min_str, rec=rec_str), "warn")
+            (
+                t["hint_py_eol"].format(
+                    ver=report.python_version,
+                    min=min_str,
+                    rec=rec_str,
+                ),
+                "warn",
+            )
         )
 
     if isinstance(py_online_cycle, dict):
@@ -997,7 +1123,8 @@ def _build_report_segments(
     if report.pep668_blocked:
         venv_cmd, act_cmd = _venv_commands()
         hints.append(
-            (t["hint_pep668"].format(venv_cmd=venv_cmd, act_cmd=act_cmd), "warn")
+            (t["hint_pep668"].format(venv_cmd=venv_cmd, act_cmd=act_cmd),
+             "warn")
         )
     if report.is_conda:
         hints.append((t["hint_conda"], "muted"))
@@ -1036,7 +1163,7 @@ def format_report(
 
 def _select_fonts() -> tuple[str, str]:
     """
-    PL: Dobiera systemowe czcionki interfejsu i monospace dla Windows, macOS i Linux.
+    PL: Dobiera systemowe czcionki interfejsu i monospace dla OS.
     EN: Selects system UI and monospace fonts for Windows, macOS, and Linux.
     """
     if sys.platform == "win32":
@@ -1048,8 +1175,8 @@ def _select_fonts() -> tuple[str, str]:
 
 class _FlatButton:
     """
-    PL: Wieloplatformowy przycisk ciemnego motywu (spójny w Windows, Linux i macOS).
-    EN: Cross-platform dark-theme button (consistent across Windows, Linux, and macOS).
+    PL: Wieloplatformowy przycisk ciemnego motywu (Windows, Linux, macOS).
+    EN: Cross-platform dark-theme button (Windows, Linux, and macOS).
     """
 
     def __init__(
@@ -1100,8 +1227,8 @@ class _FlatButton:
 
     def _is_pointer_inside(self, event: Any) -> bool:
         """
-        PL: Sprawdza położenie kursora względem prostokąta przycisku (niezależnie od DPI).
-        EN: Checks whether the pointer is inside the button bounds (DPI-independent).
+        PL: Sprawdza położenie kursora względem przycisku (niezależnie od DPI).
+        EN: Checks whether the pointer is within button bounds (DPI-safe).
         """
         if not self.frame.winfo_exists():
             return False
@@ -1218,7 +1345,11 @@ class _LangSwitcher:
         if lbl is not None and lbl.winfo_exists():
             lbl.configure(
                 bg=PALETTE["bg_btn_hover"] if entered else PALETTE["bg_panel"],
-                fg=PALETTE["text_primary"] if entered else PALETTE["text_muted"],
+                fg=(
+                    PALETTE["text_primary"]
+                    if entered
+                    else PALETTE["text_muted"]
+                ),
             )
 
     def _select(self, code: str) -> None:
@@ -1234,8 +1365,8 @@ class _LangSwitcher:
 
 def _center_window(win: Any, parent: Any, width: int, height: int) -> None:
     """
-    PL: Ustawia rozmiar okna i centruje je względem okna nadrzędnego lub ekranu.
-    EN: Sets window dimensions and centers it relative to the parent window or screen.
+    PL: Ustawia rozmiar okna i centruje je względem rodzica lub ekranu.
+    EN: Sets window dimensions and centers it relative to parent or screen.
     """
     win.update_idletasks()
     screen_w = win.winfo_screenwidth()
@@ -1313,7 +1444,8 @@ def _open_gui(parent: Any, lang: str) -> None:
     container = tk.Frame(win, bg=PALETTE["bg_main"], padx=18, pady=15)
     container.pack(fill="both", expand=True)
 
-    # Nagłówek z przełącznikiem języka PL | EN / Header with PL | EN language switcher
+    # Nagłówek z przełącznikiem języka PL | EN
+    # Header with PL | EN language switcher
     header = tk.Frame(container, bg=PALETTE["bg_main"])
     header.pack(fill="x")
 
@@ -1338,7 +1470,9 @@ def _open_gui(parent: Any, lang: str) -> None:
     )
     badge_lbl.pack(side="right")
 
-    tk.Frame(container, bg=PALETTE["accent"], height=2).pack(fill="x", pady=(8, 12))
+    tk.Frame(container, bg=PALETTE["accent"], height=2).pack(
+        fill="x", pady=(8, 12)
+    )
 
     # Dolny pasek stanu i przycisków / Bottom status and button bar
     bottom = tk.Frame(container, bg=PALETTE["bg_main"])
@@ -1394,7 +1528,11 @@ def _open_gui(parent: Any, lang: str) -> None:
     scroll.configure(command=text_widget.yview)
 
     # Konfiguracja stylów tagów tekstowych / Text tag styling configuration
-    text_widget.tag_configure("heading", foreground=PALETTE["accent"], font=(mono_font, 9, "bold"))
+    text_widget.tag_configure(
+        "heading",
+        foreground=PALETTE["accent"],
+        font=(mono_font, 9, "bold"),
+    )
     text_widget.tag_configure("doc", foreground=PALETTE["text_primary"])
     text_widget.tag_configure("muted", foreground=PALETTE["text_muted"])
     text_widget.tag_configure("ok", foreground=PALETTE["ok"])
@@ -1413,10 +1551,18 @@ def _open_gui(parent: Any, lang: str) -> None:
         text_widget.yview_scroll(units, "units")
         return "break"
 
+    def on_scroll_up(_event: Any) -> str:
+        text_widget.yview_scroll(-1, "units")
+        return "break"
+
+    def on_scroll_down(_event: Any) -> str:
+        text_widget.yview_scroll(1, "units")
+        return "break"
+
     for target in (win, text_widget):
         target.bind("<MouseWheel>", on_mousewheel)
-        target.bind("<Button-4>", lambda _e: (text_widget.yview_scroll(-1, "units"), "break")[1])
-        target.bind("<Button-5>", lambda _e: (text_widget.yview_scroll(1, "units"), "break")[1])
+        target.bind("<Button-4>", on_scroll_up)
+        target.bind("<Button-5>", on_scroll_down)
 
     def update_status_text() -> None:
         t = tr()
@@ -1449,7 +1595,9 @@ def _open_gui(parent: Any, lang: str) -> None:
             py_online_cycle=state["py_online_cycle"],
         )
         if state["pip_log_visible"] and state["pip_log_lines"]:
-            segments.append(("\n=== {} ===\n".format(t["sec_pip_log"]), "heading"))
+            segments.append(
+                ("\n=== {} ===\n".format(t["sec_pip_log"]), "heading")
+            )
             for log_line in state["pip_log_lines"]:
                 segments.append(("{}\n".format(log_line), "muted"))
 
@@ -1549,7 +1697,7 @@ def _open_gui(parent: Any, lang: str) -> None:
                 latest, req_py, err = pip_result
                 py_latest, py_cycle, _py_err = py_result
 
-                # (PL) W trybie offline zostawiamy wyniki Pythona puste bez błędu
+                # (PL) W trybie offline zostawiamy wyniki Pythona puste
                 # (EN) When offline, silently leave online Python fields empty
                 state["py_online_latest"] = py_latest
                 state["py_online_cycle"] = py_cycle
@@ -1563,11 +1711,15 @@ def _open_gui(parent: Any, lang: str) -> None:
 
                 if err:
                     messagebox.showerror(
-                        "SAKS Beta", t["check_failed"].format(err=err), parent=win
+                        "SAKS Beta",
+                        t["check_failed"].format(err=err),
+                        parent=win,
                     )
                     continue
 
-                if not _is_requires_python_satisfied(report.python_tuple, req_py):
+                if not _is_requires_python_satisfied(
+                    report.python_tuple, req_py
+                ):
                     messagebox.showwarning(
                         "SAKS Beta",
                         t["pip_req_python_incompatible"].format(
@@ -1614,7 +1766,9 @@ def _open_gui(parent: Any, lang: str) -> None:
                     continue
 
                 old_pip = report.pip_version
-                cmd_str = "{} -m pip install --upgrade pip".format(report.python_executable)
+                cmd_str = "{} -m pip install --upgrade pip".format(
+                    report.python_executable
+                )
                 state["pip_log_lines"] = [
                     t["upgrade_log_header"].format(cmd=cmd_str),
                     "",
@@ -1627,7 +1781,9 @@ def _open_gui(parent: Any, lang: str) -> None:
                 def upgrade_worker() -> None:
                     try:
                         ok, output = upgrade_pip(
-                            on_line=lambda line: task_queue.put(("pip_log", line))
+                            on_line=lambda line: task_queue.put(
+                                ("pip_log", line)
+                            )
                         )
                     except Exception as exc:
                         ok, output = False, str(exc)
@@ -1643,7 +1799,9 @@ def _open_gui(parent: Any, lang: str) -> None:
                     saved_log.append(output)
                 state["pip_log_lines"] = saved_log
                 state["pip_log_visible"] = True
-                render_report("status_done", clear_log=False, clear_online=False)
+                render_report(
+                    "status_done", clear_log=False, clear_online=False
+                )
                 text_widget.see("end")
                 t = tr()
                 new_report: EnvReport = state["report"]
@@ -1706,13 +1864,22 @@ def _open_gui(parent: Any, lang: str) -> None:
     refresh_btn = _FlatButton(btn_bar, "", on_refresh, ui_font, width=13)
     refresh_btn.pack(side="left", padx=(0, 8))
 
-    check_btn = _FlatButton(btn_bar, "", start_online_check, ui_font, width=15)
+    check_btn = _FlatButton(
+        btn_bar, "", start_online_check, ui_font, width=15
+    )
     check_btn.pack(side="left", padx=(0, 8))
 
     copy_btn = _FlatButton(btn_bar, "", copy_report, ui_font, width=15)
     copy_btn.pack(side="left", padx=(0, 8))
 
-    close_btn = _FlatButton(btn_bar, "", win.destroy, ui_font, primary=True, width=12)
+    close_btn = _FlatButton(
+        btn_bar,
+        "",
+        win.destroy,
+        ui_font,
+        primary=True,
+        width=12,
+    )
     close_btn.pack(side="left")
 
     def apply_language(new_lang: str, redraw_report: bool = True) -> None:
@@ -1754,7 +1921,7 @@ def run_cli(
     strict: bool = False,
 ) -> int:
     """
-    PL: Uruchamia diagnostykę w trybie konsolowym z opcjonalnym sprawdzeniem online.
+    PL: Uruchamia diagnostykę w trybie konsolowym z opcją sprawdzenia online.
     EN: Runs diagnostics in console mode with optional online checks.
     """
     active_lang = _normalize_lang(lang) or "pl"
@@ -1771,7 +1938,7 @@ def run_cli(
         )
         return 1
 
-    if not interactive or not sys.stdin.isatty():
+    if not interactive or sys.stdin is None or not sys.stdin.isatty():
         return 0
 
     yes_vals = t["cli_yes_values"]
@@ -1891,8 +2058,8 @@ def open_env_check_en(parent: Any) -> None:
 
 def main(argv: Optional[list[str]] = None) -> int:
     """
-    PL: Punkt wejścia CLI/GUI obsługujący wybór języka oraz tryby pracy modułu.
-    EN: CLI/GUI entry point handling language selection and module operating modes.
+    PL: Punkt wejścia CLI/GUI obsługujący wybór języka i tryby pracy modułu.
+    EN: CLI/GUI entry point handling language selection and module modes.
     """
     parser = argparse.ArgumentParser(
         description="SAKS Beta — environment & pip checker (PL / EN)"
