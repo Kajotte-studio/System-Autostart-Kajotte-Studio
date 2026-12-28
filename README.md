@@ -9,7 +9,7 @@
 ![GitHub last commit](https://img.shields.io/github/last-commit/Kajotte-studio/System-Autostart-Kajotte-Studio?color=orange)
 
 ### Python Engineering
-* **Compatibility:** Optimized for Python 3.10+.
+* **Compatibility:** Optimized for Python 3.11+.
 * **Structure:** Clean, PEP 8 compliant code designed for scalability.
 
 ![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?logo=dependabot)
@@ -20,55 +20,62 @@
 [English Version](#en) | [Wersja Polska](#pl)
 
 <a name="en"></a>
-![Python Version](https://img.shields.io/badge/python-3.10+-blue?logo=python&logoColor=white)
+![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active%20development-green.svg)
-[![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-blue?style=flat-square)](https://kajotte-studio.com/index_saks_en.html)
+[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.0-blue?style=flat-square)](https://kajotte-studio.com/saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 # English Version
-**System Autostart Kajotte Studio (SAKS)** is an original, versatile **open-source ecosystem** written in Python. It is a compact yet powerful multitool that pushes the boundaries of a standard script, merging system optimization with practical everyday automation.
+**System Autostart Kajotte Studio (SAKS)** is an original, versatile **open-source ecosystem** written in Python. In version **1.1**, SAKS Beta has grown into a full modular environment consisting of **more than 140 files (including 111 Python modules)**, combining cross-platform autostart, hardware security, system/network auditing, offline productivity tools, scientific calculators, and specialized guides.
 
-The project serves as an advanced **digital workshop** where programming logic meets utility. SAKS integrates a series of independent modules:
-* **Media & Data Automation:** From QR code generation to intelligent speech synthesis (Text-to-MP3).
-* **Computational Engineering:** Comprehensive mathematical calculators and precise unit converters.
-* **System Analytics:** Continuous process monitoring and detailed activity reporting.
-* **Educational Philosophy:** Clean, PEP 8 compliant code designed as a foundation for learning practical Python library applications.
+The project serves as an advanced **digital workshop** built around a **zero-external-dependency** philosophy (standard library + `tkinter`, with optional `kajotte-studio-tools` for terminal styling). SAKS integrates multiple independent subsystems:
+* **Security, Autostart & Updates:** Cross-platform user-level autostart, a silent background **USB Key Guard** (`usb_key_guard.py`), and a **dual-channel updater** (`update.py`) checking both GitHub (GPLv3) and `kajotte-studio.com` (MIT).
+* **System & Network Audit (`tools/`):** Read-only diagnostics (`system_pulse.py`, `netwatch.py`, `autorun_audit.py`, `web_audit.py`), file integrity & metadata inspection (`verifier.py`, `meta_inspector.py`), disk mapping (`disk_map.py`), and code/license auditing (`structure_explorer.py`, `license_checker.py`, `env_check.py`).
+* **Productivity, Media & Desktop:** Offline Markdown & checklist planner (`notes_planner.py`), multi-tab HTML notebook with shared SAKS memory (`notebook.py`), QR/barcode generators (`qr_generator.py`, `barcode.py`), site launcher, wallpaper manager, and custom screensavers.
+* **Time, Science & Guides (`time_tools/`, `calc/`, `guide/`):** Astronomical calendar with Moon phases & solstices (`calendar.py`), solar day calculator, scientific & geometry calculators, electronics/Arduino lab (`electro_lab.py`), studio metronome (`music_metronome.py`), interactive photo/astro planner, and an EN-PL dictionary.
+* **Entertainment (`entertainment/`):** Space & heritage portals plus offline Python games (Story RPG, Asteroids, Urban Strategy).
+
+👉 **Full overview of the most important SAKS Beta 1.1 projects:** [SAKS Beta 1.1 Showcase (EN)](https://kajotte-studio.com/saks_v11_en.html)
 
 **Project started on:** January 14, 2023
 
-## &#128209; SAKS[^1] Versions
+## &#128209; SAKS Versions
 - [x] PoC / Proof of Concept
 - [x] alpha / v0.0.1
 - [x] testing / v0.1.0
 - [x] beta / v0.0.2
 - [x] testing / v0.2.0
-- [x] stable / v1.0 <sub>[ Ready to download ]</sub>
-
-#### What do these stages mean:
-
-* **Alpha (v0.0.1):** Completed project in an internal version. All code is written according to requirements but it was not published for a wide audience.
-* **Beta (v0.0.2):** Version prepared for publication. This stage follows final testing and aims to confirm stability before the official launch.
-* **✅ Stable (v1.0):** The official, fully verified release, ready for download and daily use.
-
-[^1]: System Autostart Kajotte Studio
+- [x] stable / v1.0
+- [x] stable / v1.1 <sub>[ Current release — more than 140 files / 111 `.py` modules ]</sub>
 
 ### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
 
 * **SAKS Alpha (2023):** Initial internal proof-of-concept developed since January 2023, serving as a digital workshop and testing ground.
-* **SAKS Beta (v1.0+):** Next-generation cross-platform environment (Windows, Linux, macOS) built from scratch in pure Python 3.10+. It eliminates legacy overhead from Alpha, focusing on rock-solid I/O exception handling, clean code, and integration with `kajotte-studio-tools`.
+* **SAKS Beta (v1.0 → v1.1):** Next-generation cross-platform environment (Windows, Linux, macOS) built from scratch in pure Python. Version 1.0 established the core shell (`login.py`, `setup.py`, PL/EN localization), while **v1.1** expands it into a 111-module ecosystem with hardware USB key protection, categorized utilities, offline planners, astronomical/scientific tools, and dual-channel updates.
 
 ---
 
 ### 🚀 Running the Program
 
-The main launcher and primary entry point for the system is the **`login.py`** script (executed with `python login.py`).
+The main launcher and primary entry point for the system is the **`login.py`** script.
 
-* **First-time launch:** The `login.py` script checks for the `saks_config.json` configuration file. If the system has not been configured yet, it will prompt to automatically launch the `setup.py` wizard.
+* **First-time launch:** `login.py` checks for `data/config/saks_config.json`. If the system has not been configured yet, it launches the `setup.py` wizard (language selection, account setup, autostart, and optional USB key).
 * **Language version:** After reading the saved configuration, `login.py` automatically routes to the appropriate panel (`login_pl.py` for Polish or `login_en.py` for English).
+* **Session protection:** Individual modules verify `SAKS_SESSION_KEY` to prevent accidental unauthenticated execution outside the main launcher.
 
 ---
 
 ### 📜 Release History (Changelog)
+
+#### 🚀 Version 1.1 (SAKS Beta 1.1)
+* **Release Date:** December 2026
+* **Release Scope:** Major expansion to **more than 140 files (111 `.py` modules)** across organized subsystems (`tools/`, `time_tools/`, `calc/`, `guide/`, `notes_tools/`, `entertainment/`).
+* **Key Additions:**
+  * Background **USB Key Guard** (`usb_key_guard.py`) with sleep detection, `.lock` single-instance guard, JSON logging, and full management in Tools (Check / Add / Remove / Purge).
+  * **Dual-channel Updater** (`update.py`) reading local `saks-beta/ver.txt` and verifying both `kajotte-studio.com` (MIT) and GitHub (GPLv3).
+  * **Categorized Tools Hub** featuring 20+ utilities (System Pulse, NetWatch, Autorun Audit, Web Audit, Meta Inspector, Verifier, Disk Map, Structure Explorer, Environment Check, QR/Barcode generators, Wallpaper Manager, Screensavers).
+  * **Astronomy, Time & Guides:** Astronomical Calendar (`calendar.py`) with login reminders, Solar Day calculator, Markdown Notes & Checklist Planner (`notes_planner.py`), Studio Metronome, Electro Lab, and Photo/Astro Planner.
+* 🔗 **[Read full SAKS Beta 1.1 Project Showcase on kajotte-studio.com](https://kajotte-studio.com/saks_v11_en.html)**
 
 #### 🚀 Version 1.0.0 (SAKS Beta 1.0)
 * **Release Date:** December 2026
@@ -76,25 +83,31 @@ The main launcher and primary entry point for the system is the **`login.py`** s
 * **Licensing Tracks:** 
   * Complete SAKS Beta system under **GNU GPLv3** (GitHub Releases).
   * Standalone `login.py` module under the **MIT License** (Download Center).
-* 🔗 **[Read full SAKS Beta 1.0 Release Notes on kajotte-studio.com](https://kajotte-studio.com/saks_v1_en.html)**
+* 🔗 **[Read SAKS Beta 1.0 Release Notes on kajotte-studio.com](https://kajotte-studio.com/saks_v1_en.html)**
 
 ---
 
 ### 🌐 Official Links & Documentation
-* **SAKS Homepage:** [kajotte-studio.com/saks_en.html](https://kajotte-studio.com/saks_en.html)
-* **Download Center (MIT Modules):** [kajotte-studio.com/saks_download_en.html](https://kajotte-studio.com/saks_download_en.html)
+* **SAKS Beta 1.1 Showcase:** [saks_v11_en.html (EN)](https://kajotte-studio.com/saks_v11_en.html)
+* **SAKS Homepage:** [saks_en.html (EN)](https://kajotte-studio.com/saks_en.html)
+* **Download Center (MIT Modules):** [saks_download_en.html (EN)](https://kajotte-studio.com/saks_download_en.html)
 * **Release 1.0 Dossier:** [saks_v1_en.html (EN)](https://kajotte-studio.com/saks_v1_en.html)
 
 ---
 
 ## 💻 Requirements & Environment
-* **Python Version:** 3.9 or higher
+* **Python Version:** 3.11 or higher (Python 3.15 recommended)
+* **OS:** Windows, Linux, macOS (with `tkinter`)
+
+---
 
 ## 📊 Project Info
 * **Status:** Active Development
 * **Development Period:** since 2023
 * **Author:** Kajotte Studio
 * **Official Website:** [kajotte-studio.com](https://kajotte-studio.com)
+
+---
 
 ## &#128394; License
 
@@ -110,7 +123,9 @@ The main launcher and primary entry point for the system is the **`login.py`** s
 
 These rules ensure that the project remains open, transparent, and aligned with the original author’s vision.
 
-### 🌐 More about SAKS[^1]
+---
+
+### 🌐 More about SAKS
 
 For additional information on the toolkit’s capabilities and descriptions of specific modules not covered in this document, please visit the official project website:
 
@@ -119,54 +134,63 @@ For additional information on the toolkit’s capabilities and descriptions of s
 ---
 
 <a name="pl"></a>
-# POLSKA WERSJA
 
-![Python Version](https://img.shields.io/badge/python-3.10+-blue?logo=python&logoColor=white)
+![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-aktywny%20rozwój-green.svg)
-[![Kajotte-studio-v2](https://img.shields.io/badge/Beta-v1.0.0-blue?style=flat-square)](https://kajotte-studio.com/index_saks_pl.html)
+[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.0-blue?style=flat-square)](https://kajotte-studio.com/saks_pl.html)
 <img src="https://img.shields.io/badge/Licencja-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
-**System Autostart Kajotte Studio (SAKS)** to autorski, wszechstronny **ekosystem open-source** napisany w Pythonie. To kompaktowy, ale potężny multitool, który przekracza granice zwykłego skryptu, łącząc optymalizację systemową z praktyczną automatyzacją codziennych zadań.
+# POLSKA WERSJA
+**System Autostart Kajotte Studio (SAKS)** to autorski, wszechstronny **ekosystem open-source** napisany w Pythonie. W wydaniu **1.1** projekt urósł do pełnego, modułowego środowiska liczącego **więcej niż 140 plików (w tym 111 modułów `.py`)**, które łączy wieloplatformowy autostart, zabezpieczenia sprzętowe, audyt systemu i sieci, narzędzia produktywne offline, kalkulatory naukowe oraz poradniki.
 
-Projekt stanowi zaawansowany **cyfrowy warsztat**, w którym logika programowania spotyka się z użytecznością. SAKS integruje w sobie szereg niezależnych modułów:
-* **Automatyzacja mediów i danych:** Od generowania kodów QR po inteligentną syntezę mowy (Text-to-MP3).
-* **Inżynieria obliczeniowa:** Rozbudowane kalkulatory matematyczne oraz precyzyjne przeliczniki jednostek.
-* **Analityka systemowa:** Ciągły monitoring procesów oraz generowanie szczegółowych raportów aktywności.
-* **Filozofia edukacyjna:** Czysty kod (PEP 8) zaprojektowany jako fundament do nauki praktycznego zastosowania bibliotek Pythona.
+Projekt stanowi zaawansowany **cyfrowy warsztat** oparty na zasadzie **braku ciężkich zależności zewnętrznych** (czysta biblioteka standardowa Pythona + `tkinter` oraz opcjonalny pakiet `kajotte-studio-tools` do kolorowania terminala). SAKS integruje szereg niezależnych podsystemów:
+* **Bezpieczeństwo, autostart i aktualizacje:** Wieloplatformowy autostart użytkownika, niewidoczny w tle **Strażnik klucza USB** (`usb_key_guard.py`) oraz **dwukanałowy moduł aktualizacji** (`update.py`) sprawdzający jednocześnie GitHub (GPLv3) i `kajotte-studio.com` (MIT).
+* **Audyt systemu i sieci (`tools/`):** Narzędzia diagnostyczne tylko do odczytu (`system_pulse.py`, `netwatch.py`, `autorun_audit.py`, `web_audit.py`), kontrola sum kontrolnych i metadanych (`verifier.py`, `meta_inspector.py`), mapa dysku (`disk_map.py`) oraz audyt kodu i licencji (`structure_explorer.py`, `license_checker.py`, `env_check.py`).
+* **Produktywność, media i pulpit:** Offline’owy planer notatek Markdown i checklist (`notes_planner.py`), wielokartowy notatnik z edytorem HTML i współdzieloną pamięcią SAKS (`notebook.py`), generatory kodów QR i kreskowych (`qr_generator.py`, `barcode.py`), menedżer skrótów, menedżer tapety oraz wygaszacze ekranu.
+* **Czas, nauka i poradniki (`time_tools/`, `calc/`, `guide/`):** Kalendarz astronomiczny z fazami Księżyca i przesileniami (`calendar.py`), kalkulator dnia słonecznego, kalkulator naukowy i geometrii, laboratorium elektronika/Arduino (`electro_lab.py`), metronom studyjny (`music_metronome.py`), interaktywny planer foto/astro oraz słownik EN-PL.
+* **Rozrywka (`entertainment/`):** Integracja z portalami kosmicznym i dziedzictwa oraz gry offline w Pythonie (RPG fabularne, Asteroids, strategia miejska).
+
+👉 **Pełny opis najważniejszych projektów SAKS Beta 1.1:** [Przegląd projektów SAKS Beta 1.1 (PL)](https://kajotte-studio.com/saks_v11_pl.html)
 
 **Rozpoczęcie prac nad projektem:** 14 stycznia 2023
 
-## &#128209; Wersje SAKS[^1]
+## &#128209; Wersje SAKS
 - [x] PoC
 - [x] alpha / v0.0.1
 - [x] testy / v0.1.0
 - [x] beta / v0.0.2
 - [x] testy / v0.2.0
-- [x] stabilna / v1.0 <sub>[ Gotowa do pobierania ]</sub>
-
-#### Co oznaczają poszczególne etapy:
-
-* **Alpha (v0.0.1):** Gotowy projekt w wersji wewnętrznej. Cały kod został napisany zgodnie z założeniami, ale nie był publikowany szerokiemu gronu odbiorców.
-* **Beta (v0.0.2):** Wersja przygotowana do publikacji. To etap po ostatecznych testach, który ma na celu potwierdzenie stabilności przed wydaniem pełnej wersji.
-* **✅ Stabilna (v1.0):** Oficjalne, w pełni sprawdzone wydanie programu, gotowe do pobrania i codziennego użytku.
+- [x] stabilna / v1.0
+- [x] stabilna / v1.1 <sub>[ Aktualne wydanie — więcej niż 140 plików / 111 modułów `.py` ]</sub>
 
 ### 🔄 Ewolucja projektu: SAKS Alpha → SAKS Beta
 
 * **SAKS Alpha (2023):** Pierwotna wersja projektu (Proof of Concept) rozwijana od stycznia 2023 r., służąca jako cyfrowy warsztat i poligon doświadczalny.
-* **SAKS Beta (od wersji 1.0):** Nowa generacja wieloplatformowego środowiska (Windows, Linux, macOS) napisana od podstaw w czystym Pythonie 3.10+. Usuwa błędy i zbędny balast wersji Alpha (m.in. obsługę e-mail), skupiając się na stabilności, odpornej obsłudze błędów wejścia/wyjścia oraz integracji z pakietem `kajotte-studio-tools`.
+* **SAKS Beta (v1.0 → v1.1):** Nowa generacja wieloplatformowego środowiska (Windows, Linux, macOS) napisana od podstaw w czystym Pythonie. Wersja 1.0 położyła fundamenty (`login.py`, `setup.py`, obsługa PL/EN), a **wersja 1.1** rozbudowuje całość do 111-modułowego ekosystemu z ochroną kluczem USB, skategoryzowanymi narzędziami, planerami offline, modułami astronomicznymi i podwójną weryfikacją aktualizacji.
 
 ---
 
 ### 🚀 Uruchomienie programu
 
-Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`login.py`** (uruchamiany poleceniem `python login.py`).
+Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`login.py`**.
 
-* **Pierwsze uruchomienie:** Skrypt `login.py` sprawdza obecność pliku konfiguracyjnego `saks_config.json`. Jeśli system nie został jeszcze skonfigurowany, zaproponuje automatyczne uruchomienie instalatora `setup.py`.
+* **Pierwsze uruchomienie:** Skrypt `login.py` sprawdza obecność pliku konfiguracyjnego `data/config/saks_config.json`. Jeśli system nie został jeszcze skonfigurowany, uruchomi kreator `setup.py` (wybór języka, konfiguracja konta, autostart i opcjonalny klucz USB).
 * **Wersja językowa:** Po odczytaniu zapisanej konfiguracji `login.py` automatycznie przekieruje do odpowiedniego panelu (`login_pl.py` dla wersji polskiej lub `login_en.py` dla angielskiej).
+* **Ochrona sesji:** Moduły weryfikują zmienną `SAKS_SESSION_KEY`, zabezpieczając przed przypadkowym uruchomieniem poza głównym panelem.
 
 ---
 
 ### 📜 Historia aktualizacji (Changelog)
+
+#### 🚀 Wersja 1.1 (SAKS Beta 1.1)
+* **Data publikacji:** Grudzień 2026
+* **Zakres wydania:** Rozbudowa ekosystemu do **więcej niż 140 plików (111 modułów `.py`)** uporządkowanych w dedykowanych katalogach (`tools/`, `time_tools/`, `calc/`, `guide/`, `notes_tools/`, `entertainment/`).
+* **Najważniejsze nowości:**
+  * Niewidoczny w tle **Strażnik klucza USB** (`usb_key_guard.py`) z wykrywaniem wybudzenia, blokadą pojedynczej instancji `.lock`, logowaniem JSON i pełnym zarządzaniem w Narzędziach (Sprawdź / Dodaj / Usuń / Wyczyść).
+  * **Dwukanałowy moduł aktualizacji** (`update.py`) odczytujący lokalną wersję z `saks-beta/ver.txt` i sprawdzający niezależnie `kajotte-studio.com` (MIT) oraz GitHub (GPLv3).
+  * **Widok kategorii w Narzędziach** z ponad 20 modułami (System Pulse, NetWatch, Autorun Audit, Web Audit, Meta Inspektor, Weryfikator sum, Mapa dysku, Eksplorator struktury, Diagnostyka środowiska, generatory QR/kodów kreskowych, Menedżer tapety, Wygaszacze ekranu).
+  * **Czas, astronomia i poradniki:** Kalendarz astronomiczny (`calendar.py`) z przypomnieniami przy logowaniu, Kalkulator dnia słonecznego, Planer notatek Markdown i checklist (`notes_planner.py`), Metronom studyjny, Electro Lab oraz Planer foto/astro.
+* 🔗 **[Zobacz pełny opis projektów SAKS Beta 1.1 na kajotte-studio.com](https://kajotte-studio.com/saks_v11_pl.html)**
 
 #### 🚀 Wersja 1.0.0 (SAKS Beta 1.0)
 * **Data publikacji:** Grudzień 2026
@@ -174,25 +198,31 @@ Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`lo
 * **Model dystrybucji:** 
   * Pełny, zintegrowany system SAKS Beta na licencji **GNU GPLv3** (GitHub Releases).
   * Samodzielny moduł logowania `login.py` na licencji **MIT** (Centrum Pobierania).
-* 🔗 **[Zobacz pełny opis wydania SAKS Beta 1.0 na kajotte-studio.com](https://kajotte-studio.com/saks_v1_pl.html)**
+* 🔗 **[Zobacz opis wydania SAKS Beta 1.0 na kajotte-studio.com](https://kajotte-studio.com/saks_v1_pl.html)**
 
 ---
 
 ### 🌐 Oficjalne odnośniki i dokumentacja
-* **Strona główna SAKS:** [kajotte-studio.com/saks_pl.html](https://kajotte-studio.com/saks_pl.html)
-* **Centrum Pobierania (Moduły MIT):** [kajotte-studio.com/saks_download_pl.html](https://kajotte-studio.com/saks_download_pl.html)
+* **Przegląd projektów SAKS Beta 1.1:** [saks_v11_pl.html (PL)](https://kajotte-studio.com/saks_v11_pl.html)
+* **Strona główna SAKS:** [saks_pl.html (PL)](https://kajotte-studio.com/saks_pl.html)
+* **Centrum Pobierania (Moduły MIT):** [saks_download_pl.html (PL)](https://kajotte-studio.com/saks_download_pl.html)
 * **Karta wydania 1.0:** [saks_v1_pl.html (PL)](https://kajotte-studio.com/saks_v1_pl.html)
 
 ---
 
 ## 💻 Wymagania i środowisko
-* **Wersja Python:** 3.9 lub nowsza
+* **Wersja Python:** 3.11 lub nowsza (zalecana: Python 3.15)
+* **Systemy:** Windows, Linux, macOS (z biblioteką `tkinter`)
+
+---
 
 ## 📊 Informacje o projekcie
 * **Status:** Aktywny rozwój
 * **Okres realizacji:** od 2023
 * **Autor:** Kajotte Studio
 * **Strona oficjalna:** [kajotte-studio.com](https://kajotte-studio.com)
+
+---
 
 ## &#128394; Licencja
 
@@ -208,7 +238,9 @@ Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`lo
 
 Dzięki temu projekt pozostaje otwarty, przejrzysty i zgodny z pierwotną wizją autora.
 
-### 🌐 Więcej o SAKS[^1]
+---
+
+### 🌐 Więcej o SAKS
 
 Dodatkowe informacje o możliwościach zestawu narzędzi oraz opisy wybranych modułów, których nie ujęto w tym dokumencie, znajdziesz na oficjalnej stronie projektu:
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 SAKS Beta - System Autostart Kajotte Studio (GNU GPLv3 - EN)
 Startup Module: login_en.py
-Kajotte Studio (https://kajotte-studio.com)
+Copyright (C) 2020 Kajotte Studio (https://kajotte-studio.com)
 License: GNU General Public License v3.0 (GPLv3)
+Autor / Author: Kajotte Studio (https://github.com/Kajotte-studio)
 """
 
 from datetime import datetime
@@ -13,18 +15,41 @@ import json
 import os
 from pathlib import Path
 import platform
-import subprocess
+import subprocess # nosec B404
 import sys
 import tkinter as tk
+from tkinter import filedialog, messagebox
 
-ver = 1.0
-name = "SAKS Beta"
+from version_data import SYSTEM_NAME, APP_VERSION, APP_NAME, COPYRIGHT_YEARS, SITE_URL, VERSION_INFO_EN, FULL_NAME
+from login_tools import open_tools_en
+from login_config import open_config_en
+from login_online import open_links_en
+from login_info import open_info_en
+from saks_license import open_license_en
+from shutdown import shutdown_device_en
+from assistant import open_assistant_en
+from download import open_download_en
+from update import open_update_en
+from login_calc import open_calc_en
+from login_guide import open_poradnik_en
+from login_entertainment import open_entertainment_en
+from login_time import open_time_en
+from tools import open_tools2_en
+from saks_report import open_raport_en
+
+try:
+    from time_tools.calendar import get_upcoming_events
+except ImportError:
+    try:
+        from time_tools.kalendarz import get_upcoming_events
+    except ImportError:
+        get_upcoming_events = None
 
 try:
     from kajotte_tools import Colors, Tokens
 except ImportError:
     print(f"""
-[{name} {ver}] The required package 'kajotte-studio-tools' is not installed.
+[{SYSTEM_NAME}] The required package 'kajotte-studio-tools' is not installed.
 
 Install it using: 
 pip install kajotte-studio-tools
@@ -35,26 +60,45 @@ https://github.com/Kajotte-studio/Python-colors
     input("\nPress ENTER to exit the program.\n")
     sys.exit(1)
 
-
-APP_NAME = "Login"
-APP_VERSION = "1.0.0"
-SYSTEM_NAME = f"{name} {ver}"
-COPYRIGHT_YEARS = "2020"
-SITE_URL = "kajotte-studio.com"
 MAX_ATTEMPTS = 3
 
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "data" / "config" / "saks_config.json"
 STATS_PATH = BASE_DIR / "data" / "login" / "session_stats.json"
+MY_MODULE_PATH = BASE_DIR / "data" / "config" / "my_module.json"
 
 BG_DEFAULT = "antiquewhite"
 BG_ALARM = "tomato"
 
 
+if not os.environ.get("SAKS_SESSION_KEY"):
+    root = tk.Tk()
+    root.withdraw()  # Hides the empty helper root window
+
+    if messagebox.askyesno(SHORT_NAME, "Do you want to run login.py?"):
+        current_dir = Path(__file__).resolve().parent
+        # Looks for login.py in the current directory or one level up
+        login_path = current_dir / "login.py"
+        if not login_path.exists():
+            login_path = current_dir.parent / "login.py"
+
+        if login_path.exists():
+            subprocess.Popen([sys.executable, str(login_path)], cwd=str(login_path.parent)) # nosec B603
+        else:
+            messagebox.showerror(SHORT_NAME, "Could not find login.py.")
+
+    root.destroy()
+    sys.exit()
+
+
+if not os.environ.get("SAKS_SESSION_KEY"):
+    sys.exit("Error: Boot the system from a file login.py.")
+
+
 def enable_ansi_colors() -> None:
     """Enables ANSI escape sequence processing on Windows consoles."""
     if os.name == "nt":
-        os.system("")
+        os.system("") # nosec B605
 
 
 def colorize(text: str, color_attr: str) -> str:
@@ -80,19 +124,19 @@ def load_system_config() -> dict:
         raw_data = CONFIG_PATH.read_text(encoding="utf-8")
         config = json.loads(raw_data)
     except FileNotFoundError:
-        print(colorize(f"\n[{name} {ver}] System configuration file is missing.", "RED"))
+        print(colorize(f"\n[{SYSTEM_NAME}] System configuration file is missing.", "RED"))
         print("Run setup first: python setup.py\n")
         input("\nPress ENTER to exit the program.\n")
         sys.exit(1)
     except (PermissionError, OSError, json.JSONDecodeError) as err:
-        print(colorize(f"\n[{name} {ver}] Configuration read error: {err}", "RED"))
+        print(colorize(f"\n[{SYSTEM_NAME}] Configuration read error: {err}", "RED"))
         print("Re-run setup: python setup.py\n")
         input("\nPress ENTER to exit the program.\n")
         sys.exit(1)
 
     required_keys = ("username", "password_hash", "salt")
     if not all(key in config and config[key] for key in required_keys):
-        print(colorize(f"\n[{name} {ver}] Incomplete system configuration.", "RED"))
+        print(colorize(f"\n[{SYSTEM_NAME}] Incomplete system configuration.", "RED"))
         print("Re-run setup: python setup.py\n")
         input("\nPress ENTER to exit the program.\n")
         sys.exit(1)
@@ -126,7 +170,7 @@ def update_session_stats() -> int:
 
 
 class SaksLoginGPLEN:
-    f"""Startup Login Panel for the full {name} {ver} system (GNU GPLv3 - EN)."""
+    f"""Startup Login Panel for the full {SYSTEM_NAME} system (GNU GPLv3 - EN)."""
 
     def __init__(self, root: tk.Tk, config: dict) -> None:
         self.root = root
@@ -137,15 +181,16 @@ class SaksLoginGPLEN:
         self.start_time = datetime.now()
         self.date_str = self.start_time.strftime("%Y-%m-%d")
         self.total_runs = update_session_stats()
+        self.upcoming_events: list[dict] = []
 
         self.font_main = ("TkDefaultFont", 10)
         self.font_entry = ("TkDefaultFont", 11)
         self.font_btn = ("TkDefaultFont", 9)
 
-        self.root.title(f"| {APP_NAME} {APP_VERSION} | {SYSTEM_NAME} [GPLv3] | {SITE_URL} |")
+        self.root.title(f"| {SYSTEM_NAME} [GPLv3] | {SITE_URL} |")
         self.root.configure(bg=BG_DEFAULT)
         self.root.resizable(False, False)
-        self._center_window(465, 65)
+        self._center_window(455, 65)
 
         self._build_login_widgets()
         self.print_banner()
@@ -160,7 +205,7 @@ class SaksLoginGPLEN:
         self.root.geometry(f"{width}x{height}+{pos_x}+{pos_y}")
 
     def _build_login_widgets(self) -> None:
-        """Creates the initial compact login bar (465x65)."""
+        """Creates the initial compact login bar (455x65)."""
         self.lbl_user = tk.Label(
             self.root, text="Username:", font=self.font_main, bg=BG_DEFAULT, width=14
         )
@@ -199,7 +244,7 @@ class SaksLoginGPLEN:
         self.btn_exit.grid(row=1, column=2, pady=1, padx=1)
 
         self.lbl_status = tk.Label(
-            self.root, text="| ?? | reset |", font=self.font_main, bg=BG_DEFAULT, width=14
+            self.root, text="| ?? | reset |", font=("Alegreya", 10), bg=BG_DEFAULT, width=14
         )
         self.lbl_status.grid(row=0, column=3, pady=1, padx=1)
 
@@ -220,11 +265,11 @@ class SaksLoginGPLEN:
             f"  OS: {platform.system()} {platform.release()} | Python: {platform.python_version()} | "
             f"System launches: {self.total_runs}"
         )
-        print("  Helper commands -> Username: ?? (info) | reset (restart)")
+        print("  Helper commands -> Username: ?? | reset")
         print(colorize(sep, "CYAN"))
 
     def print_info(self) -> None:
-        f"""Displays {name} {ver} GPLv3 system details."""
+        f"""Displays {SYSTEM_NAME} GPLv3 system details."""
         clear_terminal()
         self.print_banner()
         print(colorize("\n  [SYSTEM INFORMATION]", "YELLOW"))
@@ -232,11 +277,12 @@ class SaksLoginGPLEN:
         print("  License:   GNU GPLv3 (complete system release — GitHub)")
         print(f"  Author:    Kajotte Studio ({COPYRIGHT_YEARS}) | {SITE_URL}")
         print("  Note:      Additional utility modules will be introduced in upcoming releases (1.1+).\n")
+        print(colorize(VERSION_INFO_EN, "CYAN"))
 
     def restart_app(self) -> None:
         """Restarts the login panel."""
         clear_terminal()
-        print(colorize(f"  Restarting {name} system...", "YELLOW"))
+        print(colorize(f"  Restarting {SYSTEM_NAME} system...", "YELLOW"))
         try:
             script_path = str(Path(__file__).resolve())
             os.execl(sys.executable, sys.executable, script_path, *sys.argv[1:])
@@ -289,15 +335,15 @@ class SaksLoginGPLEN:
             self.exit_app()
 
     def unlock_panel(self) -> None:
-        """Expands the window into the full system toolbar (845x115)."""
+        """Expands the window into the full system toolbar (825x115)."""
         self.logged_in = True
         self.login_time = datetime.now()
 
         self.root.configure(bg=BG_DEFAULT)
         self.lbl_user.configure(
-            text=f"[ {APP_NAME} {APP_VERSION} ]", font=("TkDefaultFont", 11, "bold"), bg=BG_DEFAULT
+            text=f"[ {APP_NAME} {APP_VERSION} ]", font=("Borealis", 12), bg=BG_DEFAULT
         )
-        self.lbl_pass.configure(text=self.date_str, font=self.font_main, fg="orangered", bg=BG_DEFAULT)
+        self.lbl_pass.configure(text=self.date_str, font=("system", 11, "bold"), fg="orangered", bg=BG_DEFAULT)
         self.lbl_status.configure(text="[ Signed In ]", bg=BG_DEFAULT)
 
         self.entry_user.delete(0, tk.END)
@@ -307,9 +353,9 @@ class SaksLoginGPLEN:
         self.btn_submit.configure(state="disabled")
         self.lbl_date.destroy()
 
-        self._center_window(845, 115)
+        self._center_window(825, 115)
         self.root.title(
-            f"| {SYSTEM_NAME} [GPLv3] | Kajotte Studio | {APP_NAME} {APP_VERSION} | {SITE_URL} |"
+            f"| {FULL_NAME} [GPLv3] |"
         )
 
         self._build_main_buttons()
@@ -320,115 +366,326 @@ class SaksLoginGPLEN:
                 "GREEN",
             )
         )
+        self.check_upcoming_calendar_events()
+
+    def _format_upcoming_events(self, events: list[dict]) -> list[str]:
+        """Formats the list of upcoming calendar events for display."""
+        cat_names = {
+            "note": "Note",
+            "reminder": "Reminder",
+            "birthday": "Birthday / Anniversary",
+            "important": "Important Event",
+        }
+        lines: list[str] = []
+        for ev in events:
+            days_left = int(ev.get("days_left", 0))
+            if days_left == 0:
+                when_txt = "TODAY"
+            elif days_left == 1:
+                when_txt = "tomorrow (in 1 day)"
+            else:
+                when_txt = f"in {days_left} days"
+
+            occ_date = ev.get("occurrence_date") or ev.get("date", "")
+            cat_label = cat_names.get(str(ev.get("category", "note")), "Note")
+            star = "★ " if ev.get("recurring_yearly") else "• "
+            title = str(ev.get("title") or "(untitled)").strip()
+            lines.append(f"{star}{occ_date} ({when_txt}) — [{cat_label}] {title}")
+        return lines
+
+    def show_upcoming_events_popup(self, _event=None) -> None:
+        """Displays a popup dialog with upcoming calendar events (7 days)."""
+        if not self.upcoming_events:
+            return
+        lines = self._format_upcoming_events(self.upcoming_events)
+        messagebox.showinfo(
+            f"{SYSTEM_NAME} — Calendar (7 days)",
+            "Upcoming events and reminders:\n\n" + "\n".join(lines),
+            parent=self.root,
+        )
+
+    def check_upcoming_calendar_events(self) -> None:
+        """Checks upcoming calendar events for the next 7 days after signing in."""
+        if get_upcoming_events is None:
+            return
+
+        try:
+            upcoming = get_upcoming_events(days_ahead=7)
+        except Exception:
+            return
+
+        self.upcoming_events = upcoming
+        if not upcoming:
+            return
+
+        lines = self._format_upcoming_events(upcoming)
+        print(colorize("\n  [CALENDAR] Upcoming events (next 7 days):", "YELLOW"))
+        for line in lines:
+            col = "RED" if "(TODAY)" in line else "CYAN"
+            print(colorize(f"    {line}", col))
+        print()
+
+        self.lbl_status.configure(
+            text=f"[ Calendar: {len(upcoming)} ]",
+            fg="orangered",
+            cursor="hand2",
+        )
+        self.lbl_status.bind("<Button-1>", self.show_upcoming_events_popup)
+
+        if any(int(ev.get("days_left", -1)) == 0 for ev in upcoming):
+            self.root.after(250, self.show_upcoming_events_popup)
+
+    def _get_my_module(self) -> Path | None:
+        """Reads the saved custom module path from data/config/my_module.json."""
+        if not MY_MODULE_PATH.exists():
+            return None
+        try:
+            data = json.loads(MY_MODULE_PATH.read_text(encoding="utf-8"))
+            rel_path = data.get("module_path", "")
+            if not rel_path:
+                return None
+            target = (BASE_DIR / rel_path).resolve()
+            return target if target.exists() and target.is_file() else None
+        except (OSError, json.JSONDecodeError):
+            return None
+
+    def select_my_module(self, _event=None) -> Path | None:
+        """Opens a file dialog to select a .py module and saves it as My module."""
+        chosen = filedialog.askopenfilename(
+            parent=self.root,
+            title="Select Python module (.py)",
+            initialdir=str(BASE_DIR),
+            filetypes=[("Python modules", "*.py")],
+        )
+        if not chosen:
+            return None
+
+        target = Path(chosen).resolve()
+        try:
+            stored_path = str(target.relative_to(BASE_DIR))
+        except ValueError:
+            stored_path = str(target)
+
+        MY_MODULE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "module_name": target.stem,
+            "module_path": stored_path,
+            "updated_at": datetime.now().isoformat(timespec="seconds"),
+        }
+        MY_MODULE_PATH.write_text(
+            json.dumps(payload, indent=4, ensure_ascii=False), encoding="utf-8"
+        )
+
+        self.btn_my_module.configure(text=f"My: {target.stem[:10]}")
+        self.lbl_status.configure(text=f"[ My: {target.stem[:9]} ]")
+        return target
+
+    def run_my_module(self) -> None:
+        """Launches the assigned module or prompts to select one."""
+        target = self._get_my_module()
+        if target is None:
+            target = self.select_my_module()
+            if target is None:
+                return
+
+        clear_terminal()
+        self.print_banner()
+        self.lbl_status.configure(text=f"[ My: {target.stem[:9]} ]")
+        print(
+            colorize(
+                f"  | {APP_NAME} {APP_VERSION} | My module: {target.name}\n",
+                "GREEN",
+            )
+        )
+
+        try:
+            subprocess.Popen(
+                [sys.executable, str(target)],
+                cwd=str(target.parent),
+                env=os.environ.copy(),
+            ) # nosec B603
+        except OSError as err:
+            print(colorize(f"  [ERROR] Failed to launch module: {err}", "RED"))
+
+    def open_tools(self) -> None:
+        self.lbl_status.configure(text="[ System ]")
+        open_tools_en(self.root)
+
+    def open_config(self) -> None:
+        self.lbl_status.configure(text="[ Registry ]")
+        open_config_en(self.root)
+
+    def raport_saks_config(self) -> None:
+        self.lbl_status.configure(text="[ SAKS Report ]")
+        self.print_info()
+        open_raport_en(
+            self.root,
+            total_runs=self.total_runs,
+            login_time=self.login_time,
+        )
+        
+
+    def open_online(self) -> None:
+        self.lbl_status.configure(text="[ Online ]")
+        open_links_en(self.root)
+
+    def open_info(self) -> None:
+        self.lbl_status.configure(text="[ Information ]")
+        open_info_en(self.root)
+
+    def open_license(self) -> None:
+        self.lbl_status.configure(text="[ License ]")
+        open_license_en(self.root)
+
+    def open_assistant(self) -> None:
+        self.lbl_status.configure(text="[ Assistant ]")
+        open_assistant_en(self.root)
+
+    def open_download(self) -> None:
+        self.lbl_status.configure(text="[ Download Center ]")
+        open_download_en(self.root)
+
+    def open_update(self) -> None:
+        self.lbl_status.configure(text="[ Update ]")
+        open_update_en(self.root)
+
+    def open_calc(self) -> None:
+        self.lbl_status.configure(text="[ Calculator ]")
+        open_calc_en(self.root)
+
+    def open_guide(self) -> None:
+        self.lbl_status.configure(text="[ Guide ]")
+        open_poradnik_en(self.root)
+
+    def open_entertainment(self) -> None:
+        self.lbl_status.configure(text="[ Entertainment ]")
+        open_entertainment_en(self.root)
+
+    def open_time(self) -> None:
+        self.lbl_status.configure(text="[ Time ]")
+        open_time_en(self.root)
+
+    def open_tools2(self) -> None:
+        self.lbl_status.configure(text="[ Tools ]")
+        open_tools2_en(self.root)
 
     def _build_main_buttons(self) -> None:
         """Builds the 4x7 button grid matching the SAKS Alpha layout."""
         # Row 0 (columns 4-6)
         tk.Button(
-            self.root, text="Clear Screen", width=15, background="ivory2", font=self.font_btn,
+            self.root, text="Clear Screen", width=15, background="ivory", font=self.font_btn,
             command=self.clear_screen
         ).grid(row=0, column=4, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Unlock Level 2", width=15, background="ivory2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Unlock Level 2")
+            self.root, text="Online", width=15, background="ivory", font=self.font_btn,
+            command=self.open_online
         ).grid(row=0, column=5, pady=1, padx=1)
 
         tk.Button(
             self.root, text="SAKS Report", width=15, background="palegoldenrod", font=self.font_btn,
-            command=lambda: self.unavailable_module("SAKS Report")
+            command=self.raport_saks_config
         ).grid(row=0, column=6, pady=1, padx=1)
 
         # Row 1 (columns 3-6)
         tk.Button(
-            self.root, text="Shutdown [SDC-1s]", width=15, background="orangered2", fg="azure", font=self.font_btn,
-            command=lambda: self.unavailable_module("Shutdown [SDC-1s]")
+            self.root, text="Shutdown SDC", width=15, background="orangered", fg="azure", font=self.font_btn,
+            command=lambda: shutdown_device_en(self.root)
         ).grid(row=1, column=3, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="[SDC-1s BSAKS]", width=15, background="orangered2", fg="azure", font=self.font_btn,
-            command=lambda: self.unavailable_module("[SDC-1s BSAKS]")
+            self.root, text="Restart", width=15, background="orangered", fg="azure", font=self.font_btn,
+            command=lambda: self.restart_app()
         ).grid(row=1, column=4, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Lock Level 2", width=15, background="tomato2", fg="azure", font=self.font_btn,
-            command=lambda: self.unavailable_module("Lock Level 2")
+            self.root, text="Terminal", width=15, background="tomato", fg="azure", font=self.font_btn,
+            command=self.open_terminal
         ).grid(row=1, column=5, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="[BSAKS]", width=15, background="tomato2", fg="azure2", font=self.font_btn,
-            command=lambda: self.unavailable_module("[BSAKS]")
+            self.root, text="Python", width=15, background="tomato", fg="azure", font=self.font_btn,
+            command=self.open_python_shell
         ).grid(row=1, column=6, pady=1, padx=1)
 
         # Row 2 (columns 0-6)
         tk.Button(
-            self.root, text="Calculate", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Calculate")
+            self.root, text="Update", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_update
         ).grid(row=2, column=0, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Storage", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Storage")
+            self.root, text="Calculate", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_calc
         ).grid(row=2, column=1, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Guide", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Guide")
+            self.root, text="Guide", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_guide
         ).grid(row=2, column=2, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Entertainment", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Entertainment")
+            self.root, text="Entertainment", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_entertainment
         ).grid(row=2, column=3, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Time", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Time")
+            self.root, text="Time", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_time
         ).grid(row=2, column=4, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Tools", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Tools")
+            self.root, text="Tools", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_tools2
         ).grid(row=2, column=5, pady=1, padx=1)
 
         tk.Label(
-            self.root, text=SYSTEM_NAME, font=self.font_main, bg=BG_DEFAULT, width=15
+            self.root, text=SYSTEM_NAME, font=("PenultimateLight", 10), bg=BG_DEFAULT, width=15
         ).grid(row=2, column=6, pady=1, padx=1)
 
         # Row 3 (columns 0-6)
         tk.Button(
-            self.root, text="SAKS Info", width=15, background=BG_DEFAULT, font=self.font_btn,
-            command=lambda: self.unavailable_module("SAKS Info")
+            self.root, text="License", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_license
         ).grid(row=3, column=0, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Information", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Information")
+            self.root, text="Information", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_info
         ).grid(row=3, column=1, pady=1, padx=1)
 
-        tk.Button(
-            self.root, text="My Module", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("My Module")
-        ).grid(row=3, column=2, pady=1, padx=1)
+        saved_mod = self._get_my_module()
+        my_mod_label = f"My: {saved_mod.stem[:10]}" if saved_mod else "My module"
+
+        self.btn_my_module = tk.Button(
+            self.root,
+            text=my_mod_label,
+            width=15,
+            background="lightsalmon",
+            font=self.font_btn,
+            command=self.run_my_module,
+        )
+        self.btn_my_module.grid(row=3, column=2, pady=1, padx=1)
+        self.btn_my_module.bind("<Button-3>", self.select_my_module)
 
         tk.Button(
-            self.root, text="Terminal", width=15, background="bisque2", font=self.font_btn,
-            command=self.open_terminal
+            self.root, text="Download Center", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_download
         ).grid(row=3, column=3, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Python", width=15, background="bisque2", font=self.font_btn,
-            command=self.open_python_shell
+            self.root, text="Assistant", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_assistant
         ).grid(row=3, column=4, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Registry", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Registry")
+            self.root, text="Registry", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_config
         ).grid(row=3, column=5, pady=1, padx=1)
 
         tk.Button(
-            self.root, text="Data Protection", width=15, background="lightsalmon2", font=self.font_btn,
-            command=lambda: self.unavailable_module("Data Protection")
+            self.root, text="System", width=15, background="lightsalmon", font=self.font_btn,
+            command=self.open_tools
         ).grid(row=3, column=6, pady=1, padx=1)
 
     def clear_screen(self) -> None:
@@ -437,16 +694,6 @@ class SaksLoginGPLEN:
         self.lbl_status.configure(text="[ Cleared ]")
         self.print_banner()
 
-    def unavailable_module(self, module_name: str) -> None:
-        f"""Notifies the user that the requested module is unavailable in {name} {ver}."""
-        self.lbl_status.configure(text="[ Unavailable ]")
-        print(
-            colorize(
-                f"\n  [INFO] Module '{module_name}' is not available in this version ({SYSTEM_NAME}).",
-                "YELLOW",
-            )
-        )
-
     def open_terminal(self) -> None:
         """Launches the native OS shell inside the terminal."""
         self.lbl_status.configure(text="[ Terminal ]")
@@ -454,7 +701,7 @@ class SaksLoginGPLEN:
         shell_cmd = ["cmd"] if os.name == "nt" else [os.environ.get("SHELL", "/bin/sh")]
         print(colorize(f"  Return to {APP_NAME} {APP_VERSION}: type 'exit'\n", "GREEN"))
         try:
-            subprocess.run(shell_cmd, check=False)
+            subprocess.run(shell_cmd, check=False) # nosec B603
         except OSError as err:
             print(colorize(f"  [ERROR] Failed to launch terminal: {err}", "RED"))
 
@@ -465,7 +712,7 @@ class SaksLoginGPLEN:
         exit_hint = "CTRL + Z then Enter" if os.name == "nt" else "CTRL + D"
         print(colorize(f"  Return to {APP_NAME} {APP_VERSION}: {exit_hint} or exit()\n", "GREEN"))
         try:
-            subprocess.run([sys.executable], check=False)
+            subprocess.run([sys.executable], check=False) # nosec B603
         except OSError as err:
             print(colorize(f"  [ERROR] Failed to launch Python shell: {err}", "RED"))
 
