@@ -20,7 +20,7 @@ import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-from version_data import SYSTEM_NAME, APP_VERSION, APP_NAME, COPYRIGHT_YEARS, SITE_URL, VERSION_INFO_EN, FULL_NAME
+from version_data import SYSTEM_NAME, APP_VERSION, APP_NAME, COPYRIGHT_YEARS, SITE_URL, VERSION_INFO_EN, FULL_NAME, SHORT_NAME
 from login_tools import open_tools_en
 from login_config import open_config_en
 from login_online import open_links_en
