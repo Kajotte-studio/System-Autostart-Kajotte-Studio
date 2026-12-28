@@ -22,34 +22,10 @@ SITE_URL_PL = f"{SITE_URL_MAIN}.pl"
 
 VERSION_INFO_PL = """
 Opis wersji:
-1.Wymuszone działanie przez LOGIN
-2.Dodatkowy moduł, upraszający kod SAKS beta (version_data)
-3.Moduł autostart - zapis uruchomienia systemu
-4.Usunięcie z autostart systemu
-5.Moduł setup sprawdza dodanie modułu autostart
-6.Raport SAKS
-7.Powrót do ustawień początkowych
-8.Rejestry
-9.Komunikaty label
-10.Poprawa font
-11.Login przyciski
-12.Licencja
-13.Instalator ikona na pulpit
+SAKS Beta v1.1 — Autostart, klucz USB, audyt systemu i narzędzia offline
 """
 
 VERSION_INFO_EN = """
 Version description:
-1. Forced action via LOGIN
-2. Additional module simplifying SAKS beta code (version_data)
-3. Autostart module - logs system startup
-4. Removal from system autostart
-5. Setup module checks the addition of the autostart module
-6. SAKS Report
-7. Return to default settings
-8.Registers
-9.Messages in label
-10.font fix
-11.Login buttons
-12.License
-13.Descop Icon
+SAKS Beta v1.1 — Autostart, USB Key Guard, System Audit & Offline Tools
 """
