@@ -20,12 +20,12 @@ SITE_URL_MAIN = "https://kajotte-studio"
 SITE_URL = f"{SITE_URL_MAIN}.com"
 SITE_URL_PL = f"{SITE_URL_MAIN}.pl"
 
-VERSION_INFO_PL = """
+VERSION_INFO_PL = f"""
 Opis wersji:
-SAKS Beta v1.1 — Autostart, klucz USB, audyt systemu i narzędzia offline
+{SYSTEM_NAME} — Autostart, klucz USB, audyt systemu i narzędzia offline
 """
 
-VERSION_INFO_EN = """
+VERSION_INFO_EN = f"""
 Version description:
-SAKS Beta v1.1 — Autostart, USB Key Guard, System Audit & Offline Tools
+{SYSTEM_NAME} — Autostart, USB Key Guard, System Audit & Offline Tools
 """
