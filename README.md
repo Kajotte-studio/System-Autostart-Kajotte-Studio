@@ -47,7 +47,7 @@ The project serves as an advanced **digital workshop** built around a **zero-ext
 - [x] testing / v0.2.0
 - [x] stable / v1.0
 - [x] stable / v1.1
-- [x] stable / v1.1 <sub>[ Current release ]</sub>
+- [x] stable / v1.1.1 <sub>[ Current release ]</sub>
 
 ### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
 
