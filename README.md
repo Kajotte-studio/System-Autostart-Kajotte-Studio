@@ -46,7 +46,8 @@ The project serves as an advanced **digital workshop** built around a **zero-ext
 - [x] beta / v0.0.2
 - [x] testing / v0.2.0
 - [x] stable / v1.0
-- [x] stable / v1.1 <sub>[ Current release — more than 140 files / 111 `.py` modules ]</sub>
+- [x] stable / v1.1
+- [x] stable / v1.1 <sub>[ Current release ]</sub>
 
 ### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
 
@@ -161,7 +162,8 @@ Projekt stanowi zaawansowany **cyfrowy warsztat** oparty na zasadzie **braku ci�
 - [x] beta / v0.0.2
 - [x] testy / v0.2.0
 - [x] stabilna / v1.0
-- [x] stabilna / v1.1 <sub>[ Aktualne wydanie — więcej niż 140 plików / 111 modułów `.py` ]</sub>
+- [x] stabilna / v1.1
+- [x] stabilna / v1.1.1 <sub>[ Aktualne wydanie ]</sub>
 
 ### 🔄 Ewolucja projektu: SAKS Alpha → SAKS Beta
 
