@@ -22,7 +22,7 @@
 <a name="en"></a>
 ![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active%20development-green.svg)
-[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.0-blue?style=flat-square)](https://kajotte-studio.com/saks_en.html)
+[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.1-blue?style=flat-square)](https://kajotte-studio.com/saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 # English Version
@@ -137,7 +137,7 @@ For additional information on the toolkit’s capabilities and descriptions of s
 
 ![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-aktywny%20rozwój-green.svg)
-[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.0-blue?style=flat-square)](https://kajotte-studio.com/saks_pl.html)
+[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.1-blue?style=flat-square)](https://kajotte-studio.com/saks_pl.html)
 <img src="https://img.shields.io/badge/Licencja-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 # POLSKA WERSJA
