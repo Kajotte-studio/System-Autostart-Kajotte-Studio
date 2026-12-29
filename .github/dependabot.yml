@@ -1,10 +1,10 @@
 # Konfiguracja Dependabot dla projektu SAKS
 version: 2
 updates:
-  - package-ecosystem: "pip" # System pakietów dla Pythona
-    directory: "/saks_beta"  # Ścieżka do SAKS
+  - package-ecosystem: "pip"
+    directory: "/" # Katalog główny repozytorium
     schedule:
-      interval: "weekly"     # Sprawdzaj aktualizacje raz w tygodniu
+      interval: "weekly"
       day: "monday"
     open-pull-requests-limit: 10
     target-branch: "main"
