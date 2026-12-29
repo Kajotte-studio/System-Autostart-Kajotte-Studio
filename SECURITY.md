@@ -1,4 +1,4 @@
-# Security Policy / Polityka Bezpieczeństwa
+# Security Policy / Polityka bezpieczeństwa
 
 ## English Version
 
