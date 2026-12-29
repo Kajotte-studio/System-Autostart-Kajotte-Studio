@@ -7,8 +7,8 @@ Currently, only the latest version of SAKS is supported for security updates.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.0.x   | ✅ Yes              |
-| < 1.0   | 🧪 Beta / Alpha    |
+| 1.0.x   | ✅ Yes             |
+| < 1.0   | 🧪 Beta            |
 
 ### Reporting a Vulnerability
 If you discover a security vulnerability, please do not open a public issue. Instead, report it directly to the author.
@@ -27,8 +27,8 @@ Obecnie tylko najnowsza wersja SAKS otrzymuje aktualizacje bezpieczeństwa.
 
 | Wersja  | Wsparcie           |
 | ------- | ------------------ |
-| 1.0.x   | ✅ Tak              |
-| < 1.0   | 🧪 Beta / Alpha    |
+| 1.0.x   | ✅ Tak             |
+| < 1.0   | 🧪 Beta            |
 
 ### Zgłaszanie Podatności
 Jeśli znajdziesz błąd bezpieczeństwa, prosimy o nieotwieranie publicznego zgłoszenia (issue). Zamiast tego zgłoś go bezpośrednio do autora.
