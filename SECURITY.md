@@ -23,7 +23,7 @@ We appreciate your help in keeping this project secure.
 
 ## Wersja Polska
 
-### Wspierane Wersje
+### Wspierane wersje
 Obecnie tylko najnowsza linia wydawnicza SAKS Beta otrzymuje aktualizacje bezpieczeństwa.
 
 | Wersja | Wsparcie |
@@ -32,7 +32,7 @@ Obecnie tylko najnowsza linia wydawnicza SAKS Beta otrzymuje aktualizacje bezpie
 | 1.0.x  | Nie      |
 | < 1.0  | Nie      |
 
-### Zgłaszanie Podatności
+### Zgłaszanie podatności
 Jeśli znajdziesz błąd bezpieczeństwa, prosimy o nieotwieranie publicznego zgłoszenia (issue). Zamiast tego zgłoś go bezpośrednio do autora.
 
 - **Email:** [help@kajotte-studio.com](mailto:help@kajotte-studio.com)
