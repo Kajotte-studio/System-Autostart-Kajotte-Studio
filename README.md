@@ -81,7 +81,7 @@ The main launcher and primary entry point for the system is the **`login.py`** s
 * **Release Date:** December 2026
 * **Release Scope:** Established the core cross-platform shell – startup login panel (`login.py`), interactive installer (`setup.py`), PL/EN localization, and structured `FileNotFoundError` handling.
 * **Licensing Tracks:** 
-  * Complete SAKS Beta system under **GNU GPLv3** (GitHub Releases).
+  * Complete SAKS Beta under **GNU GPLv3** (GitHub Releases).
   * Standalone `login.py` module under the **MIT License** (Download Center).
 * 🔗 **[Read SAKS Beta 1.0 Release Notes on kajotte-studio.com](https://kajotte-studio.com/saks_v1_en.html)**
 
@@ -196,7 +196,7 @@ Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`lo
 * **Data publikacji:** Grudzień 2026
 * **Zakres wydania:** Utworzenie wieloplatformowego fundamentu systemu – startowy panel logowania (`login.py`), interaktywny konfigurator (`setup.py`), obsługa języków PL/EN oraz bezpieczne przechwytywanie wyjątków `FileNotFoundError`.
 * **Model dystrybucji:** 
-  * Pełny, zintegrowany system SAKS Beta na licencji **GNU GPLv3** (GitHub Releases).
+  * Pełny, zintegrowany SAKS Beta na licencji **GNU GPLv3** (GitHub Releases).
   * Samodzielny moduł logowania `login.py` na licencji **MIT** (Centrum Pobierania).
 * 🔗 **[Zobacz opis wydania SAKS Beta 1.0 na kajotte-studio.com](https://kajotte-studio.com/saks_v1_pl.html)**
 
