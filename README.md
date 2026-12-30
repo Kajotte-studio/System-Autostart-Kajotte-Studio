@@ -9,7 +9,7 @@
 ![GitHub last commit](https://img.shields.io/github/last-commit/Kajotte-studio/System-Autostart-Kajotte-Studio?color=orange)
 
 ### Python Engineering
-* **Compatibility:** Optimized for Python 3.11+.
+* **Compatibility:** Built for the latest stable Python release with an up-to-date `pip`.
 * **Structure:** Clean, PEP 8 compliant code designed for scalability.
 
 ![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?logo=dependabot)
@@ -20,10 +20,10 @@
 [English Version](#en) | [Wersja Polska](#pl)
 
 <a name="en"></a>
-![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
+[![Python](https://img.shields.io/badge/Python-latest_stable-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 ![Status](https://img.shields.io/badge/status-active%20development-green.svg)
-[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.2-blue?style=flat-square)](https://kajotte-studio.com/saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
+[![SAKS-Beta Release](https://img.shields.io/github/v/release/Kajotte-studio/System-Autostart-Kajotte-Studio?label=SAKS-Beta&style=flat-square&color=blue)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/releases/latest)
 
 # English Version
 **System Autostart Kajotte Studio (SAKS)** is an original, versatile **open-source ecosystem** written in Python. In version **1.1**, SAKS Beta has grown into a full modular environment consisting of **more than 140 files (including 111 Python modules)**, combining cross-platform autostart, hardware security, system/network auditing, offline productivity tools, scientific calculators, and specialized guides.
@@ -98,7 +98,8 @@ The main launcher and primary entry point for the system is the **`login.py`** s
 ---
 
 ## 💻 Requirements & Environment
-* **Python Version:** 3.11 or higher (Python 3.15 recommended)
+* **Python:** Latest stable version recommended (older versions are automatically detected at startup)
+* **pip:** Up-to-date version required (SAKS Beta will not run with an outdated `pip`)
 * **OS:** Windows, Linux, macOS (with `tkinter`)
 
 ---
@@ -137,10 +138,10 @@ For additional information on the toolkit’s capabilities and descriptions of s
 
 <a name="pl"></a>
 
-![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
+[![Python](https://img.shields.io/badge/Python-ostatnia_stabilna-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 ![Status](https://img.shields.io/badge/status-aktywny%20rozwój-green.svg)
-[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.2-blue?style=flat-square)](https://kajotte-studio.com/saks_pl.html)
 <img src="https://img.shields.io/badge/Licencja-GPLv3-black?style=flat-square" alt="GPLv3 License" />
+[![SAKS-Beta Release](https://img.shields.io/github/v/release/Kajotte-studio/System-Autostart-Kajotte-Studio?label=SAKS-Beta&style=flat-square&color=blue)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/releases/latest)
 
 # POLSKA WERSJA
 **System Autostart Kajotte Studio (SAKS)** to autorski, wszechstronny **ekosystem open-source** napisany w Pythonie. W wydaniu **1.1** projekt urósł do pełnego, modułowego środowiska liczącego **więcej niż 140 plików (w tym 111 modułów `.py`)**, które łączy wieloplatformowy autostart, zabezpieczenia sprzętowe, audyt systemu i sieci, narzędzia produktywne offline, kalkulatory naukowe oraz poradniki.
@@ -215,7 +216,8 @@ Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`lo
 ---
 
 ## 💻 Wymagania i środowisko
-* **Wersja Python:** 3.11 lub nowsza (zalecana: Python 3.15)
+* **Python:** Zalecana najnowsza stabilna wersja (program automatycznie wykrywa przestarzałego Pythona przy starcie)
+* **pip:** Wymagana aktualna wersja (SAKS Beta nie uruchomi się ze starym `pip`)
 * **Systemy:** Windows, Linux, macOS (z biblioteką `tkinter`)
 
 ---
