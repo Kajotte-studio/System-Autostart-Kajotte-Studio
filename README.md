@@ -249,3 +249,7 @@ Dzięki temu projekt pozostaje otwarty, przejrzysty i zgodny z pierwotną wizją
 Dodatkowe informacje o możliwościach zestawu narzędzi oraz opisy wybranych modułów, których nie ujęto w tym dokumencie, znajdziesz na oficjalnej stronie projektu:
 
 👉 [kajotte-studio.com/index_saks_pl.html](https://kajotte-studio.com/index_saks_pl.html)
+
+<div align="center">
+  <sub>© Kajotte Studio.</sub>
+</div>
