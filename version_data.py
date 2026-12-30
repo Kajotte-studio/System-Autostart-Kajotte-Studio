@@ -12,7 +12,8 @@ from pathlib import Path
 FULL_NAME = "System Autostart Kajotte Studio"
 SHORT_NAME = "SAKS Beta"
 APP_VERSION = (Path(__file__).resolve().parent / "saks-beta" / "ver.txt").read_text(encoding="utf-8").strip()
-SYSTEM_NAME = f"{SHORT_NAME} {APP_VERSION}.0"
+APP_CORRECTION = (Path(__file__).resolve().parent / "saks-beta" / "ver_correction.txt").read_text(encoding="utf-8").strip()
+SYSTEM_NAME = f"{SHORT_NAME} {APP_VERSION}.{APP_CORRECTION}"
 APP_NAME = "Login"
 SETUP_VERSION = f"setup {APP_VERSION}.0"
 COPYRIGHT_YEARS = "2020"

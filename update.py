@@ -23,7 +23,13 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
-from version_data import SHORT_NAME, APP_VERSION, SITE_URL
+from version_data import (
+    SHORT_NAME,
+    APP_VERSION,
+    APP_CORRECTION,
+    SETUP_VERSION,
+    SITE_URL,
+)
 
 # Zabezpieczenie przed bezpośrednim uruchomieniem / Direct execution guard
 if not os.environ.get("SAKS_SESSION_KEY"):
@@ -51,18 +57,30 @@ if not os.environ.get("SAKS_SESSION_KEY"):
 
 REPO_URL = "https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio"
 
+# Pełna lokalna wersja zgodna z version_data.py (np. "1.1.3")
+_CLEAN_CORRECTION = APP_CORRECTION.strip().lstrip(".")
+LOCAL_FULL_VERSION = (
+    f"{APP_VERSION}.{_CLEAN_CORRECTION}"
+    if _CLEAN_CORRECTION
+    else APP_VERSION
+)
+
 # Dwa niezależne kanały aktualizacji:
-# 1. Domena główna kajotte-studio.com (serwery .com oraz kanał modułów MIT)
-# 2. Repozytorium GitHub w USA (saks-beta/ver.txt dla wydania GNU GPLv3)
+# 1. Domena .com (moduły MIT): wyłącznie ver.txt
+# 2. GitHub (pełny GPLv3): ver.txt + ver_correction.txt
 COM_VERSION_URL = "https://kajotte-studio.com/saks-beta/ver.txt"
 GITHUB_VERSION_URL = (
     "https://raw.githubusercontent.com/Kajotte-studio/"
     "System-Autostart-Kajotte-Studio/main/saks-beta/ver.txt"
 )
+GITHUB_CORRECTION_URL = (
+    "https://raw.githubusercontent.com/Kajotte-studio/"
+    "System-Autostart-Kajotte-Studio/main/saks-beta/ver_correction.txt"
+)
 
 
 def _parse_version(ver_str: str) -> tuple[int, ...]:
-    """Zamienia ciąg wersji (np. 'v1.0.0') na krotkę liczb całkowitych."""
+    """Zamienia ciąg wersji (np. 'v1.1.3' lub 'setup 1.1.0') na krotkę."""
     cleaned = ver_str.strip().lstrip("vV")
     parts = [int(part) for part in re.findall(r"\d+", cleaned)]
     return tuple(parts) if parts else (0,)
@@ -86,15 +104,10 @@ def _compare_versions(local_str: str, remote_str: str) -> int:
     return 0
 
 
-def _fetch_remote_version(url: str, timeout: float = 6.0) -> tuple[str, str]:
+def _fetch_remote_text(url: str, timeout: float = 6.0) -> tuple[str, str]:
     """
-    Pobiera numer wersji ze wskazanego pliku ver.txt.
-    Zwraca krotkę (kod_statusu, szczegóły):
-    - ("ok", "1.0.0")
-    - ("not_found", "404")
-    - ("http_error", "<kod>")
-    - ("invalid_format", "")
-    - ("conn_error", "<opis>")
+    Pobiera surowy tekst z pliku zdalnego (wyłącznie HTTPS).
+    Zwraca krotkę (kod_statusu, treść_lub_szczegóły).
     """
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme.lower() != "https" or not parsed.netloc:
@@ -103,7 +116,7 @@ def _fetch_remote_version(url: str, timeout: float = 6.0) -> tuple[str, str]:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": f"SAKS-Beta-Updater/{APP_VERSION}",
+            "User-Agent": f"SAKS-Beta-Updater/{LOCAL_FULL_VERSION}",
             "Accept": "text/plain, */*;q=0.8",
         },
     )
@@ -116,14 +129,7 @@ def _fetch_remote_version(url: str, timeout: float = 6.0) -> tuple[str, str]:
             lower_raw = raw.lower()
             if "<html" in lower_raw or "<!doctype" in lower_raw:
                 return ("invalid_format", "")
-            match = re.search(
-                r"\b(?:v)?(\d+(?:\.\d+){1,3})\b",
-                raw,
-                re.IGNORECASE,
-            )
-            if not match:
-                return ("invalid_format", "")
-            return ("ok", match.group(1))
+            return ("ok", raw)
     except urllib.error.HTTPError as err:
         if err.code == 404:
             return ("not_found", "404")
@@ -131,6 +137,40 @@ def _fetch_remote_version(url: str, timeout: float = 6.0) -> tuple[str, str]:
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as err:
         reason = getattr(err, "reason", err)
         return ("conn_error", str(reason))
+
+
+def _fetch_remote_version(
+    url: str,
+    correction_url: str | None = None,
+    timeout: float = 6.0,
+) -> tuple[str, str, str]:
+    """
+    Pobiera ver.txt oraz (opcjonalnie) ver_correction.txt.
+    Zwraca (kod_statusu, base_ver_lub_szczegóły, full_ver).
+    """
+    status, raw = _fetch_remote_text(url, timeout=timeout)
+    if status != "ok":
+        return (status, raw, "")
+
+    match = re.search(
+        r"\b(?:v)?(\d+(?:\.\d+){1,3})\b",
+        raw,
+        re.IGNORECASE,
+    )
+    if not match:
+        return ("invalid_format", "", "")
+
+    base_ver = match.group(1)
+    full_ver = base_ver
+
+    if correction_url:
+        c_status, c_raw = _fetch_remote_text(correction_url, timeout=timeout)
+        if c_status == "ok" and c_raw:
+            c_clean = c_raw.strip().lstrip(".")
+            if re.fullmatch(r"\d+(?:\.\d+)*", c_clean):
+                full_ver = f"{base_ver}.{c_clean}"
+
+    return ("ok", base_ver, full_ver)
 
 
 def _center_toplevel(win: tk.Toplevel, width: int, height: int) -> None:
@@ -141,6 +181,26 @@ def _center_toplevel(win: tk.Toplevel, width: int, height: int) -> None:
     pos_x = max(0, (screen_w // 2) - (width // 2))
     pos_y = max(0, (screen_h // 2) - (height // 2))
     win.geometry(f"{width}x{height}+{pos_x}+{pos_y}")
+
+
+def _bind_auto_wrap(
+    container: tk.Widget,
+    label: tk.Label,
+    pad: int = 24,
+    min_wrap: int = 240,
+) -> None:
+    """Automatycznie dopasowuje wraplength etykiety do szerokości ramki."""
+    state = {"wrap": 0}
+
+    def _on_configure(event: tk.Event) -> None:  # type: ignore[type-arg]
+        if event.widget is not container:
+            return
+        new_wrap = max(min_wrap, event.width - pad)
+        if new_wrap != state["wrap"]:
+            state["wrap"] = new_wrap
+            label.configure(wraplength=new_wrap)
+
+    container.bind("<Configure>", _on_configure, add="+")
 
 
 def _arrow_triangle(
@@ -154,7 +214,6 @@ def _arrow_triangle(
     tip_x = cx + radius * math.cos(rad)
     tip_y = cy - radius * math.sin(rad)
 
-    # Wektor styczny (kierunek przeciwny do ruchu wskazówek zegara) i radialny
     tan_x, tan_y = -math.sin(rad), -math.cos(rad)
     rad_x, rad_y = math.cos(rad), -math.sin(rad)
 
@@ -190,6 +249,8 @@ def _open_update_window(
     gh_newer_local_tpl: str,
     gh_not_found_msg: str,
     gh_conn_err_msg: str,
+    setup_ok_label: str,
+    setup_new_tpl: str,
     invalid_fmt_msg: str,
     http_err_tpl: str,
     open_gh_btn_label: str,
@@ -207,7 +268,7 @@ def _open_update_window(
     win.transient(parent)
     win.configure(bg="#f5f1e8")
 
-    width, height = 570, 585
+    width, height = 640, 640
     _center_toplevel(win, width, height)
 
     # --- Górny baner z animacją ---
@@ -229,32 +290,31 @@ def _open_update_window(
         fill="#e09f3e",
         width=2,
     )
-    canvas.create_oval(420, -45, 605, 140, outline="#1f3252", width=2)
-    canvas.create_oval(455, -15, 585, 115, outline="#263d63", width=1)
+    canvas.create_oval(490, -45, 675, 140, outline="#1f3252", width=2)
+    canvas.create_oval(525, -15, 655, 115, outline="#263d63", width=1)
 
-    # Unoszące się punkty pakietów po prawej stronie banera
     particles = [
         (
             canvas.create_oval(
-                482, 110, 487, 115, fill="#38bdf8", outline=""
+                552, 110, 557, 115, fill="#38bdf8", outline=""
             ),
-            482,
+            552,
             5,
             0.0,
         ),
         (
             canvas.create_oval(
-                512, 85, 518, 91, fill="#f4a261", outline=""
+                582, 85, 588, 91, fill="#f4a261", outline=""
             ),
-            512,
+            582,
             6,
             38.0,
         ),
         (
             canvas.create_oval(
-                540, 120, 544, 124, fill="#60a5fa", outline=""
+                610, 120, 614, 124, fill="#60a5fa", outline=""
             ),
-            540,
+            610,
             4,
             72.0,
         ),
@@ -296,7 +356,6 @@ def _open_update_window(
         width=1.5,
     )
 
-    # Dwie obracające się strzałki synchronizacji wewnątrz rdzenia
     sync_r = 13
     sync_arc_1 = canvas.create_arc(
         cx - sync_r,
@@ -327,7 +386,6 @@ def _open_update_window(
         *_arrow_triangle(cx, cy, sync_r, 325), fill="#38bdf8", outline=""
     )
 
-    # Teksty banera
     canvas.create_text(
         148,
         35,
@@ -374,24 +432,26 @@ def _open_update_window(
 
     tk.Label(
         header_row,
-        text=f"{version_label}: v{APP_VERSION}",
+        text=f"{version_label}: v{LOCAL_FULL_VERSION} ({SETUP_VERSION})",
         bg="#e8eef7",
         fg="#1a4b8c",
-        font=("Consolas", 9, "bold"),
+        font=("Consolas", 8, "bold"),
         padx=8,
         pady=2,
     ).pack(side="right")
 
-    tk.Label(
+    intro_lbl = tk.Label(
         body,
         text=intro_body,
         bg="#f5f1e8",
         fg="#334155",
         font=("TkDefaultFont", 9),
         justify="left",
-        wraplength=520,
+        wraplength=width - 52,
         anchor="w",
-    ).pack(fill="x", pady=(5, 7))
+    )
+    intro_lbl.pack(fill="x", pady=(6, 8))
+    _bind_auto_wrap(body, intro_lbl, pad=48)
 
     card = tk.Frame(
         body,
@@ -399,9 +459,9 @@ def _open_update_window(
         highlightbackground="#d6cfc2",
         highlightthickness=1,
         padx=12,
-        pady=7,
+        pady=8,
     )
-    card.pack(fill="x", pady=(0, 8))
+    card.pack(fill="x", pady=(0, 9))
 
     for feat in features:
         row = tk.Frame(card, bg="#fffdf9")
@@ -412,30 +472,35 @@ def _open_update_window(
             bg="#fffdf9",
             fg="#d97706",
             font=("TkDefaultFont", 10, "bold"),
-        ).pack(side="left", padx=(0, 6))
-        tk.Label(
+        ).pack(side="left", anchor="n", padx=(0, 6))
+        feat_lbl = tk.Label(
             row,
             text=feat,
             bg="#fffdf9",
             fg="#1e293b",
             font=("TkDefaultFont", 9),
+            justify="left",
+            wraplength=width - 106,
             anchor="w",
-        ).pack(side="left", fill="x")
+        )
+        feat_lbl.pack(side="left", fill="x", expand=True)
+        _bind_auto_wrap(row, feat_lbl, pad=34)
 
-    # --- Sekcja dwóch testów (.com / MIT oraz GitHub USA / GPLv3) ---
+    # --- Sekcja dwóch testów (.com / MIT oraz GitHub / GPLv3) ---
     dual_card = tk.Frame(
         body,
         bg="#fffdf9",
         highlightbackground="#d6cfc2",
         highlightthickness=1,
         padx=12,
-        pady=8,
+        pady=9,
     )
-    dual_card.pack(fill="x", pady=(0, 7))
+    dual_card.pack(fill="x", pady=(0, 8))
 
-    # Wiersz 1: kajotte-studio.com/saks-beta/ver.txt (MIT + serwery .com)
-    com_box = tk.Frame(dual_card, bg="#f8f5ee", padx=8, pady=5)
-    com_box.pack(fill="x", pady=(0, 6))
+    initial_box_wrap = width - 110
+
+    com_box = tk.Frame(dual_card, bg="#f8f5ee", padx=10, pady=6)
+    com_box.pack(fill="x", pady=(0, 7))
 
     tk.Label(
         com_box,
@@ -453,14 +518,14 @@ def _open_update_window(
         fg="#1a4b8c",
         font=("TkDefaultFont", 8, "bold"),
         justify="left",
-        wraplength=495,
+        wraplength=initial_box_wrap,
         anchor="w",
     )
-    com_result_lbl.pack(fill="x", pady=(2, 0))
+    com_result_lbl.pack(fill="x", pady=(3, 0))
+    _bind_auto_wrap(com_box, com_result_lbl, pad=24)
 
-    # Wiersz 2: GitHub saks-beta/ver.txt (serwery USA + pełny GPLv3)
-    gh_box = tk.Frame(dual_card, bg="#f8f5ee", padx=8, pady=5)
-    gh_box.pack(fill="x", pady=(0, 6))
+    gh_box = tk.Frame(dual_card, bg="#f8f5ee", padx=10, pady=6)
+    gh_box.pack(fill="x", pady=(0, 7))
 
     tk.Label(
         gh_box,
@@ -478,12 +543,13 @@ def _open_update_window(
         fg="#1a4b8c",
         font=("TkDefaultFont", 8, "bold"),
         justify="left",
-        wraplength=495,
+        wraplength=initial_box_wrap,
         anchor="w",
     )
-    gh_result_lbl.pack(fill="x", pady=(2, 0))
+    gh_result_lbl.pack(fill="x", pady=(3, 0))
+    _bind_auto_wrap(gh_box, gh_result_lbl, pad=24)
 
-    result_queue: queue.Queue[tuple[str, str, str]] = queue.Queue()
+    result_queue: queue.Queue[tuple[str, str, str, str]] = queue.Queue()
 
     anim_state = {
         "phase": 0.0,
@@ -497,7 +563,6 @@ def _open_update_window(
     }
 
     def _refresh_overall_indicator() -> None:
-        """Aktualizuje kolor diody w banerze wg wyników obu testów."""
         res_values = list(anim_state["results"].values())
         if any(state == "update_avail" for state in res_values):
             anim_state["dot_on"] = "#f59e0b"
@@ -515,7 +580,8 @@ def _open_update_window(
     def apply_channel_result(
         channel: str,
         status_code: str,
-        detail: str,
+        base_ver: str,
+        full_ver: str,
     ) -> None:
         if not anim_state["running"]:
             return
@@ -527,6 +593,8 @@ def _open_update_window(
 
         is_com = channel == "com"
         target_lbl = com_result_lbl if is_com else gh_result_lbl
+        local_cmp = APP_VERSION if is_com else LOCAL_FULL_VERSION
+        remote_cmp = base_ver if is_com else full_ver
         up_to_date_tpl = com_up_to_date_tpl if is_com else gh_up_to_date_tpl
         update_avail_tpl = (
             com_update_avail_tpl if is_com else gh_update_avail_tpl
@@ -538,31 +606,59 @@ def _open_update_window(
         conn_err_msg = com_conn_err_msg if is_com else gh_conn_err_msg
 
         if status_code == "ok":
-            cmp_res = _compare_versions(APP_VERSION, detail)
+            setup_suffix = ""
+            setup_has_update = False
+            if not is_com:
+                remote_setup = f"setup {base_ver}.0"
+                setup_cmp = _compare_versions(SETUP_VERSION, remote_setup)
+                if setup_cmp > 0:
+                    setup_has_update = True
+                    setup_suffix = (
+                        f"\n{setup_new_tpl.format(remote=remote_setup)}"
+                    )
+                else:
+                    setup_suffix = (
+                        f"\n{setup_ok_label.format(setup=SETUP_VERSION)}"
+                    )
+
+            cmp_res = _compare_versions(local_cmp, remote_cmp)
             if cmp_res > 0:
                 target_lbl.configure(
-                    text=update_avail_tpl.format(
-                        remote=detail,
-                        local=APP_VERSION,
+                    text=(
+                        update_avail_tpl.format(
+                            remote=remote_cmp,
+                            local=local_cmp,
+                        )
+                        + setup_suffix
                     ),
                     fg="#b45309",
                 )
                 anim_state["results"][channel] = "update_avail"
             elif cmp_res == 0:
                 target_lbl.configure(
-                    text=up_to_date_tpl.format(version=APP_VERSION),
-                    fg="#166534",
+                    text=(
+                        up_to_date_tpl.format(version=local_cmp)
+                        + setup_suffix
+                    ),
+                    fg="#b45309" if setup_has_update else "#166534",
                 )
-                anim_state["results"][channel] = "up_to_date"
+                anim_state["results"][channel] = (
+                    "update_avail" if setup_has_update else "up_to_date"
+                )
             else:
                 target_lbl.configure(
-                    text=newer_local_tpl.format(
-                        local=APP_VERSION,
-                        remote=detail,
+                    text=(
+                        newer_local_tpl.format(
+                            local=local_cmp,
+                            remote=remote_cmp,
+                        )
+                        + setup_suffix
                     ),
-                    fg="#1a4b8c",
+                    fg="#b45309" if setup_has_update else "#1a4b8c",
                 )
-                anim_state["results"][channel] = "newer_local"
+                anim_state["results"][channel] = (
+                    "update_avail" if setup_has_update else "newer_local"
+                )
         elif status_code == "not_found":
             target_lbl.configure(text=not_found_msg, fg="#92400e")
             anim_state["results"][channel] = "not_found"
@@ -571,7 +667,7 @@ def _open_update_window(
             anim_state["results"][channel] = "invalid_format"
         elif status_code == "http_error":
             target_lbl.configure(
-                text=http_err_tpl.format(code=detail), fg="#991b1b"
+                text=http_err_tpl.format(code=base_ver), fg="#991b1b"
             )
             anim_state["results"][channel] = "http_error"
         else:
@@ -596,16 +692,26 @@ def _open_update_window(
         gh_result_lbl.configure(text=checking_msg, fg="#1a4b8c")
         btn_check.configure(state="disabled")
 
-        def worker(channel_name: str, target_url: str) -> None:
-            code, info = _fetch_remote_version(target_url)
+        def worker(
+            channel_name: str,
+            target_url: str,
+            corr_url: str | None = None,
+        ) -> None:
+            code, base_v, full_v = _fetch_remote_version(
+                target_url, corr_url
+            )
             if anim_state["running"]:
-                result_queue.put((channel_name, code, info))
+                result_queue.put((channel_name, code, base_v, full_v))
 
         threading.Thread(
-            target=worker, args=("com", COM_VERSION_URL), daemon=True
+            target=worker,
+            args=("com", COM_VERSION_URL, None),
+            daemon=True,
         ).start()
         threading.Thread(
-            target=worker, args=("github", GITHUB_VERSION_URL), daemon=True
+            target=worker,
+            args=("github", GITHUB_VERSION_URL, GITHUB_CORRECTION_URL),
+            daemon=True,
         ).start()
 
     check_footer = tk.Frame(dual_card, bg="#fffdf9")
@@ -620,7 +726,7 @@ def _open_update_window(
         activeforeground="#141e30",
         font=("TkDefaultFont", 8, "bold"),
         padx=10,
-        pady=2,
+        pady=3,
         cursor="hand2",
         command=run_version_checks,
     )
@@ -649,7 +755,7 @@ def _open_update_window(
         status_var.set(copied_msg)
 
     url_row = tk.Frame(body, bg="#f5f1e8")
-    url_row.pack(fill="x", pady=(1, 1))
+    url_row.pack(fill="x", pady=(2, 2))
 
     url_lbl = tk.Label(
         url_row,
@@ -663,14 +769,18 @@ def _open_update_window(
     url_lbl.pack(side="left")
     url_lbl.bind("<Button-1>", lambda _e: handle_open_github())
 
-    tk.Label(
+    status_lbl = tk.Label(
         body,
         textvariable=status_var,
         bg="#f5f1e8",
         fg="darkgreen",
         font=("TkDefaultFont", 8),
+        justify="left",
+        wraplength=width - 52,
         anchor="w",
-    ).pack(fill="x", pady=(1, 5))
+    )
+    status_lbl.pack(fill="x", pady=(1, 6))
+    _bind_auto_wrap(body, status_lbl, pad=48)
 
     # --- Przyciski dolne ---
     def cancel_animation() -> None:
@@ -699,7 +809,7 @@ def _open_update_window(
     win.bind("<Destroy>", on_destroy, add="+")
 
     btn_row = tk.Frame(body, bg="#f5f1e8")
-    btn_row.pack(fill="x")
+    btn_row.pack(fill="x", pady=(2, 0))
 
     btn_open = tk.Button(
         btn_row,
@@ -714,14 +824,14 @@ def _open_update_window(
         font=("TkDefaultFont", 9, "bold"),
         command=handle_open_github,
     )
-    btn_open.pack(side="left", padx=(0, 6))
+    btn_open.pack(side="left", padx=(0, 8))
     btn_open.bind("<Enter>", lambda _e: btn_open.configure(bg="#235ea8"))
     btn_open.bind("<Leave>", lambda _e: btn_open.configure(bg="#1a4b8c"))
 
     tk.Button(
         btn_row,
         text=open_site_btn_label,
-        width=17,
+        width=18,
         bg="#2b5b44",
         fg="#ffffff",
         activebackground="#357054",
@@ -729,7 +839,7 @@ def _open_update_window(
         cursor="hand2",
         font=("TkDefaultFont", 9, "bold"),
         command=handle_open_site,
-    ).pack(side="left", padx=(0, 6))
+    ).pack(side="left", padx=(0, 8))
 
     tk.Button(
         btn_row,
@@ -738,7 +848,7 @@ def _open_update_window(
         bg="#e7e0d2",
         font=("TkDefaultFont", 9),
         command=handle_copy,
-    ).pack(side="left", padx=(0, 6))
+    ).pack(side="left", padx=(0, 8))
 
     tk.Button(
         btn_row,
@@ -760,15 +870,14 @@ def _open_update_window(
 
             while True:
                 try:
-                    ch_name, code, info = result_queue.get_nowait()
+                    ch_name, code, base_v, full_v = result_queue.get_nowait()
                 except queue.Empty:
                     break
-                apply_channel_result(ch_name, code, info)
+                apply_channel_result(ch_name, code, base_v, full_v)
 
             phase = anim_state["phase"]
             anim_state["phase"] += 0.08
 
-            # Pulsowanie pierścienia zewnętrznego
             pulse_r = 44 + 3.0 * math.sin(phase)
             canvas.coords(
                 pulse_ring,
@@ -778,11 +887,9 @@ def _open_update_window(
                 cy + pulse_r,
             )
 
-            # Przeciwbieżny obrót łuków orbitalnych
             canvas.itemconfigure(arc_outer, start=(phase * 44) % 360)
             canvas.itemconfigure(arc_inner, start=(-phase * 58) % 360)
 
-            # Obrót wewnętrznych strzałek synchronizacji
             sync_angle_1 = (phase * 76) % 360
             sync_angle_2 = (sync_angle_1 + 180) % 360
             canvas.itemconfigure(sync_arc_1, start=sync_angle_1)
@@ -796,7 +903,6 @@ def _open_update_window(
                 *_arrow_triangle(cx, cy, sync_r, sync_angle_2 + 125),
             )
 
-            # Ruch punktów aktualizacji ku górze
             for item_id, base_x, size, offset in particles:
                 y_pos = 124 - ((phase * 14 + offset) % 104)
                 canvas.coords(
@@ -807,7 +913,6 @@ def _open_update_window(
                     y_pos + size,
                 )
 
-            # Pulsowanie diody statusu
             dot_color = (
                 anim_state["dot_on"]
                 if math.sin(phase * 1.6) > -0.3
@@ -815,7 +920,6 @@ def _open_update_window(
             )
             canvas.itemconfigure(status_dot, fill=dot_color)
 
-            # Płynne odkrywanie podtytułu
             if anim_state["chars"] < len(banner_subtitle):
                 anim_state["chars"] += 2
                 canvas.itemconfigure(
@@ -835,80 +939,74 @@ def open_update_pl(parent: tk.Misc) -> None:
     """Otwiera okno aktualizacji projektu SAKS Beta dla wersji polskiej."""
     _open_update_window(
         parent=parent,
-        title=f"{SHORT_NAME} {APP_VERSION} — Aktualizacja systemu",
+        title=f"{SHORT_NAME} {LOCAL_FULL_VERSION} — Aktualizacja systemu",
         banner_title=f"AKTUALIZACJA {SHORT_NAME}",
         banner_subtitle=(
-            "Podwójna weryfikacja: serwery kajotte-studio.com oraz GitHub"
+            "Podwójna weryfikacja: kajotte-studio.com oraz GitHub"
         ),
         badge_status="PODWÓJNA KONTROLA • GPLv3 I MIT",
-        version_label="Zainstalowana wersja",
+        version_label="Wersja",
         intro_heading=f"Sprawdź dostępność nowej wersji {SHORT_NAME}",
         intro_body=(
-            "System równolegle weryfikuje kanał pełnego wydania GNU GPLv3 "
-            "na GitHub oraz dostępność modułów MIT i serwerów na "
-            "kajotte-studio.com."
+            "Program równolegle sprawdza dostępność aktualizacji dla "
+            "pojedynczych modułów MIT oraz pełnego wydania GNU GPLv3."
         ),
         features=[
+            f"Zainstalowana wersja systemu: v{LOCAL_FULL_VERSION}",
+            f"Wersja instalatora: {SETUP_VERSION}",
             (
-                "Niezależny test wydania GNU GPLv3 (GitHub) oraz modułów MIT "
-                "(kajotte-studio.com)"
-            ),
-            (
-                "Możliwość wydania nowszej wersji pełnego pakietu GPLv3 "
-                "bez zmian w paczkach MIT"
-            ),
-            (
-                "Szybki dostęp do repozytorium GitHub oraz Centrum Pobierania "
-                "na kajotte-studio.com"
+                "Niezależna weryfikacja źródeł: GitHub (pełny pakiet) "
+                "oraz kajotte-studio.com (moduły)"
             ),
         ],
-        com_channel_title="1. Serwer kajotte-studio.com (moduły MIT)",
-        gh_channel_title="2. Repozytorium GitHub (pełne wydanie GNU GPLv3)",
-        check_btn_label="Sprawdź oba kanały",
-        checking_msg="Łączenie i weryfikacja pliku ver.txt...",
+        com_channel_title="1. kajotte-studio.com (moduły MIT)",
+        gh_channel_title="2. GitHub (pełne wydanie GNU GPLv3)",
+        check_btn_label="Sprawdź aktualizacje",
+        checking_msg="Sprawdzanie dostępności aktualizacji...",
         com_up_to_date_tpl=(
-            "Serwer aktywny • kanał MIT aktualny (v{version})."
+            "Serwer aktywny • moduły MIT są aktualne (v{version})"
         ),
         com_update_avail_tpl=(
-            "Serwer aktywny • nowa wersja modułów MIT: v{remote} "
-            "(obecna: v{local})!"
+            "Serwer aktywny • nowsza wersja modułów MIT: v{remote} "
+            "(obecna: v{local})"
         ),
         com_newer_local_tpl=(
-            "Serwer aktywny • używasz nowszej wersji rozwojowej "
-            "(v{local}, serwer: v{remote})."
+            "Serwer aktywny • używasz nowszej wersji lokalnej "
+            "(v{local}, serwer: v{remote})"
         ),
         com_not_found_msg=(
-            "Serwer odpowiada, brak pliku ver.txt (HTTP 404) — "
-            "kanał MIT w przygotowaniu."
+            "Serwer odpowiada, ale aktualizacje modułów nie są jeszcze "
+            "udostępnione."
         ),
         com_conn_err_msg="Brak połączenia z serwerem kajotte-studio.com.",
         gh_up_to_date_tpl=(
-            "GitHub aktywny • pełne wydanie GPLv3 aktualne (v{version})."
+            "GitHub aktywny • pełne wydanie GPLv3 jest aktualne (v{version})"
         ),
         gh_update_avail_tpl=(
             "GitHub aktywny • dostępne nowe wydanie GPLv3: v{remote} "
-            "(obecna: v{local})!"
+            "(obecna: v{local})"
         ),
         gh_newer_local_tpl=(
-            "GitHub aktywny • używasz nowszej wersji rozwojowej "
-            "(v{local}, repo: v{remote})."
+            "GitHub aktywny • używasz nowszej wersji lokalnej "
+            "(v{local}, GitHub: v{remote})"
         ),
         gh_not_found_msg=(
-            "GitHub odpowiada, brak saks-beta/ver.txt w repozytorium "
-            "(HTTP 404)."
+            "Serwis GitHub odpowiada, ale nie znaleziono informacji o wersji."
         ),
-        gh_conn_err_msg="Brak połączenia z serwerami GitHub.",
-        invalid_fmt_msg="Nieprawidłowy format odpowiedzi w pliku ver.txt.",
-        http_err_tpl="Serwer zwrócił kod błędu HTTP {code}.",
+        gh_conn_err_msg="Brak połączenia z serwisem GitHub.",
+        setup_ok_label="Instalator: {setup} (aktualny)",
+        setup_new_tpl="Instalator: dostępny nowy ({remote})",
+        invalid_fmt_msg="Nie udało się odczytać informacji o wersji.",
+        http_err_tpl="Błąd serwera (kod {code}).",
         open_gh_btn_label="Otwórz GitHub",
         open_site_btn_label="kajotte-studio.com",
         copy_btn_label="Kopiuj link",
         close_btn_label="Zamknij",
         opened_gh_msg=(
-            f"Otwarto repozytorium {SHORT_NAME} na GitHub w przeglądarce."
+            f"Otwarto stronę projektu {SHORT_NAME} na GitHub w przeglądarce."
         ),
         opened_site_msg="Otwarto stronę kajotte-studio.com w przeglądarce.",
-        copied_msg="Skopiowano adres repozytorium do schowka.",
+        copied_msg="Skopiowano link do projektu na GitHubie.",
         error_prefix="Błąd otwierania przeglądarki",
     )
 
@@ -917,79 +1015,72 @@ def open_update_en(parent: tk.Misc) -> None:
     """Opens the SAKS Beta update window for the English version."""
     _open_update_window(
         parent=parent,
-        title=f"{SHORT_NAME} {APP_VERSION} — System Update",
+        title=f"{SHORT_NAME} {LOCAL_FULL_VERSION} — System Update",
         banner_title=f"{SHORT_NAME} UPDATE",
         banner_subtitle=(
-            "Dual verification: kajotte-studio.com servers & GitHub"
+            "Dual verification: kajotte-studio.com & GitHub"
         ),
         badge_status="DUAL CHECK • GPLv3 & MIT",
-        version_label="Installed version",
+        version_label="Version",
         intro_heading=f"Check for a newer version of {SHORT_NAME}",
         intro_body=(
-            "The updater checks both the full GNU GPLv3 release channel "
-            "on GitHub and the MIT modules / server availability on "
-            "kajotte-studio.com."
+            "The updater checks both standalone MIT modules and the full "
+            "GNU GPLv3 release in parallel."
         ),
         features=[
+            f"Installed version: v{LOCAL_FULL_VERSION}",
+            f"Installer version: {SETUP_VERSION}",
             (
-                "Independent check for GNU GPLv3 releases (GitHub) and "
-                "MIT modules (kajotte-studio.com)"
-            ),
-            (
-                "Allows shipping a newer GPLv3 full release even before "
-                "MIT modules are updated"
-            ),
-            (
-                "Direct access to the GitHub repository and Download Center "
-                "on kajotte-studio.com"
+                "Independent verification: GitHub (full release) and "
+                "kajotte-studio.com (modules)"
             ),
         ],
-        com_channel_title="1. Server kajotte-studio.com (MIT modules)",
-        gh_channel_title="2. GitHub Repository (full GNU GPLv3 release)",
-        check_btn_label="Check both channels",
-        checking_msg="Connecting and verifying ver.txt...",
+        com_channel_title="1. kajotte-studio.com (MIT modules)",
+        gh_channel_title="2. GitHub (full GNU GPLv3 release)",
+        check_btn_label="Check for updates",
+        checking_msg="Checking for updates...",
         com_up_to_date_tpl=(
-            "Server online • MIT channel is up to date (v{version})."
+            "Server online • MIT modules are up to date (v{version})"
         ),
         com_update_avail_tpl=(
-            "Server online • new MIT modules version: v{remote} "
-            "(installed: v{local})!"
+            "Server online • newer MIT modules available: v{remote} "
+            "(installed: v{local})"
         ),
         com_newer_local_tpl=(
-            "Server online • running a newer build "
-            "(v{local}, server has v{remote})."
+            "Server online • running a newer local build "
+            "(v{local}, server: v{remote})"
         ),
         com_not_found_msg=(
-            "Server reachable, ver.txt not published yet (HTTP 404) — "
-            "MIT channel in preparation."
+            "Server reachable, module updates are not published yet."
         ),
         com_conn_err_msg="Could not connect to kajotte-studio.com server.",
         gh_up_to_date_tpl=(
-            "GitHub online • full GPLv3 release is up to date (v{version})."
+            "GitHub online • full GPLv3 release is up to date (v{version})"
         ),
         gh_update_avail_tpl=(
             "GitHub online • new GPLv3 release available: v{remote} "
-            "(installed: v{local})!"
+            "(installed: v{local})"
         ),
         gh_newer_local_tpl=(
-            "GitHub online • running a newer build "
-            "(v{local}, repo has v{remote})."
+            "GitHub online • running a newer local build "
+            "(v{local}, GitHub: v{remote})"
         ),
         gh_not_found_msg=(
-            "GitHub reachable, saks-beta/ver.txt not in repo yet "
-            "(HTTP 404)."
+            "GitHub reachable, version information not found."
         ),
-        gh_conn_err_msg="Could not connect to GitHub servers.",
-        invalid_fmt_msg="Invalid version format in ver.txt response.",
-        http_err_tpl="Server returned HTTP error {code}.",
+        gh_conn_err_msg="Could not connect to GitHub.",
+        setup_ok_label="Installer: {setup} (up to date)",
+        setup_new_tpl="Installer: new version available ({remote})",
+        invalid_fmt_msg="Could not read version information.",
+        http_err_tpl="Server error (code {code}).",
         open_gh_btn_label="Open GitHub",
         open_site_btn_label="kajotte-studio.com",
         copy_btn_label="Copy link",
         close_btn_label="Close",
         opened_gh_msg=(
-            f"Opened the {SHORT_NAME} GitHub repository in your browser."
+            f"Opened the {SHORT_NAME} project page on GitHub in your browser."
         ),
         opened_site_msg="Opened kajotte-studio.com in your browser.",
-        copied_msg="Repository URL copied to clipboard.",
+        copied_msg="Copied the GitHub project link to clipboard.",
         error_prefix="Browser error",
     )
