@@ -22,7 +22,7 @@
 <a name="en"></a>
 ![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active%20development-green.svg)
-[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.1-blue?style=flat-square)](https://kajotte-studio.com/saks_en.html)
+[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.2-blue?style=flat-square)](https://kajotte-studio.com/saks_en.html)
 <img src="https://img.shields.io/badge/License-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 # English Version
@@ -47,7 +47,8 @@ The project serves as an advanced **digital workshop** built around a **zero-ext
 - [x] testing / v0.2.0
 - [x] stable / v1.0
 - [x] stable / v1.1
-- [x] stable / v1.1.1 <sub>[ Current release ]</sub>
+- [x] stable / v1.1.1
+- [x] stable / v1.1.2 <sub>[ Current release ]</sub>
 
 ### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
 
@@ -138,7 +139,7 @@ For additional information on the toolkit’s capabilities and descriptions of s
 
 ![Python Version](https://img.shields.io/badge/python-3.11+-blue?logo=python&logoColor=white)
 ![Status](https://img.shields.io/badge/status-aktywny%20rozwój-green.svg)
-[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.1-blue?style=flat-square)](https://kajotte-studio.com/saks_pl.html)
+[![SAKS-Beta](https://img.shields.io/badge/Beta-v1.1.2-blue?style=flat-square)](https://kajotte-studio.com/saks_pl.html)
 <img src="https://img.shields.io/badge/Licencja-GPLv3-black?style=flat-square" alt="GPLv3 License" />
 
 # POLSKA WERSJA
@@ -163,7 +164,8 @@ Projekt stanowi zaawansowany **cyfrowy warsztat** oparty na zasadzie **braku ci�
 - [x] testy / v0.2.0
 - [x] stabilna / v1.0
 - [x] stabilna / v1.1
-- [x] stabilna / v1.1.1 <sub>[ Aktualne wydanie ]</sub>
+- [x] stabilna / v1.1.1
+- [x] stabilna / v1.1.2 <sub>[ Aktualne wydanie ]</sub>
 
 ### 🔄 Ewolucja projektu: SAKS Alpha → SAKS Beta
 
