@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to **System Autostart Kajotte Studio (SAKS Beta)** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
+
+---
+
+## [Unreleased]
+
+### Added
+- Added GitHub Actions workflow (`.github/workflows/ci.yml`) running **Ruff** linter and **pip-audit** security check on push, pull requests, and a weekly schedule.
+- Added `pyproject.toml` configuration for Ruff (enforcing core error and bug checks `E`, `F`, `W` while ignoring cosmetic rules `E501`, `W292`, `E402`, `E731`, `E741`, `W291`, `W293`).
+- Added CI (`Code Quality & Security`) and Ruff badges to `README.md`.
+
+### Changed
+- Updated Python version in GitHub Actions workflows (`ci.yml`, `python-app.yml`) to dynamic `"3.x"` so checks always run on the latest stable Python 3 release.
+
+### Removed
+- Removed unused imports:
+  - `version_data.APP_VERSION` in `system_autostart.py`
+  - `math` in `tools/qr_generator.py` and `tools/screensaver/starfield.py`
+  - `random` in `tools/screensaver/lorenz.py`
+
+---
+
+# Dziennik zmian (Wersja Polska)
+
+Wszystkie istotne zmiany w projekcie **System Autostart Kajotte Studio (SAKS Beta)** są dokumentowane w tym pliku.
+
+Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [Semantyczne wersjonowanie](https://semver.org/lang/pl/).
+
+---
+
+## [Niewydane]
+
+### Dodano
+- Dodano workflow GitHub Actions (`.github/workflows/ci.yml`) uruchamiający linter **Ruff** oraz audyt bezpieczeństwa **pip-audit** przy każdym `push`, `pull request` oraz raz w tygodniu z harmonogramu.
+- Dodano plik konfiguracyjny `pyproject.toml` dla Ruffa (aktywne reguły błędów i poprawności `E`, `F`, `W`; wyciszone reguły czysto kosmetyczne: `E501`, `W292`, `E402`, `E731`, `E741`, `W291`, `W293`).
+- Dodano odznaki (badges) CI (`Code Quality & Security`) oraz Ruff do pliku `README.md`.
+
+### Zmieniono
+- Zmieniono wersję Pythona w plikach workflow GitHub Actions (`ci.yml`, `python-app.yml`) na dynamiczną `"3.x"`, aby testy zawsze uruchamiały się na najnowszej stabilnej wersji Pythona 3.
+
+### Usunięto
+- Usunięto nieużywane importy:
+  - `version_data.APP_VERSION` w `system_autostart.py`
+  - `math` w `tools/qr_generator.py` oraz `tools/screensaver/starfield.py`
+  - `random` w `tools/screensaver/lorenz.py`
