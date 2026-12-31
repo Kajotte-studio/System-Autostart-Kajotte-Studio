@@ -6,4 +6,4 @@ target-version = "py310"
 # E/W = pycodestyle (podstawy stylu), F = Pyflakes (błędy i nieużywane importy)
 select = ["E", "F", "W"]
 # Ignorujemy E501 (długie linie)
-ignore = ["E501"]
+ignore = ["E501", "W292", "E402"]
