@@ -13,9 +13,10 @@
 * **Structure:** Clean, PEP 8 compliant code designed for scalability.
 
 ![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?logo=dependabot)
-![Ruff](https://img.shields.io/badge/Ruff-enabled-4c1?logo=ruff&logoColor=white)
+[![Ruff](https://img.shields.io/badge/Ruff-enabled-4c1?logo=ruff&logoColor=white)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/blob/main/pyproject.toml)
 [![CodeQL](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/github-code-scanning/codeql)
-![Code Quality & Security](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/ci.yml/badge.svg)
+[![Code Quality & Security](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/ci.yml)
+[![SAKS Python Quality Check](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/python-app.yml/badge.svg)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/python-app.yml)
 
 ---
 
