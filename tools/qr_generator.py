@@ -9,7 +9,6 @@ Pure-Python ISO/IEC 18004 QR Code Generator (PL / EN)
 Autor / Author: Kajotte Studio (https://github.com/Kajotte-studio)
 """
 
-import math
 import os
 from pathlib import Path
 import struct
