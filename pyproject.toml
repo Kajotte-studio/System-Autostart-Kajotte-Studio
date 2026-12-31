@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W = pycodestyle (podstawy stylu), F = Pyflakes (błędy i nieużywane importy)
+select = ["E", "F", "W"]
+# Ignorujemy E501 (długie linie)
+ignore = ["E501"]
