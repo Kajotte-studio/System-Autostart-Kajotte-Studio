@@ -6,9 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [Unreleased]
+## [1.2.0] - 2026-12-31
 
 ### Added
+- Added **kajotte-studio-tools Package Manager** (`tools/kajotte_tools_manager.py`) — a bilingual (PL/EN) module for managing the `kajotte-studio-tools` package in the current Python environment. It fetches live metadata, releases, and the README from GitHub and PyPI, handles installation and upgrades via `pip`, and provides an interactive live preview of ANSI colors, progress bars, and timers.
 - Added GitHub Actions workflow (`.github/workflows/ci.yml`) running **Ruff** linter and **pip-audit** security check on push, pull requests, and a weekly schedule.
 - Added `pyproject.toml` configuration for Ruff (enforcing core error and bug checks `E`, `F`, `W` while ignoring cosmetic rules `E501`, `W292`, `E402`, `E731`, `E741`, `W291`, `W293`).
 - Added CI (`Code Quality & Security`) and Ruff badges to `README.md`.
@@ -32,9 +33,10 @@ Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ---
 
-## [Niewydane]
+## [1.2.0] - 2026-12-31
 
 ### Dodano
+- Dodano moduł **Menedżer pakietu kajotte-studio-tools** (`tools/kajotte_tools_manager.py`) — dwujęzyczne (PL/EN) narzędzie do zarządzania pakietem `kajotte-studio-tools` w bieżącym środowisku Python. Pobiera aktualne dane, wydania i plik README na żywo z GitHub oraz PyPI, umożliwia instalację i aktualizację przez `pip`, a także udostępnia interaktywny podgląd kolorów ANSI, paska postępu oraz timera.
 - Dodano workflow GitHub Actions (`.github/workflows/ci.yml`) uruchamiający linter **Ruff** oraz audyt bezpieczeństwa **pip-audit** przy każdym `push`, `pull request` oraz raz w tygodniu z harmonogramu.
 - Dodano plik konfiguracyjny `pyproject.toml` dla Ruffa (aktywne reguły błędów i poprawności `E`, `F`, `W`; wyciszone reguły czysto kosmetyczne: `E501`, `W292`, `E402`, `E731`, `E741`, `W291`, `W293`).
 - Dodano odznaki (badges) CI (`Code Quality & Security`) oraz Ruff do pliku `README.md`.
