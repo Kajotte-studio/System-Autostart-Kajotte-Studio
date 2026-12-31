@@ -1,0 +1,33 @@
+name: Code Quality & Security
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  schedule:
+    - cron: "0 8 * * 1" # W każdy poniedziałek o 8:00
+
+jobs:
+  ruff:
+    name: Ruff Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+        with:
+          args: "check ."
+
+  pip-audit:
+    name: Security Audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install pip-audit
+        run: pip install pip-audit
+      - name: Run pip-audit
+        # Jeśli masz requirements.txt, zmień na: pip-audit -r requirements.txt
+        run: pip-audit
