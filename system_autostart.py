@@ -16,7 +16,7 @@ import subprocess # nosec B404
 import tkinter as tk
 from tkinter import messagebox
 
-from version_data import SHORT_NAME, APP_VERSION
+from version_data import SHORT_NAME
 
 APP_NAME = "SAKS_Beta_Autostart"
 MAC_LABEL = "com.kajottestudio.saks.autostart"
