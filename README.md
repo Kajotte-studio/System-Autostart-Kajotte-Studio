@@ -13,9 +13,9 @@
 * **Structure:** Clean, PEP 8 compliant code designed for scalability.
 
 ![Dependabot](https://img.shields.io/badge/dependabot-enabled-brightgreen?logo=dependabot)
+![Ruff](https://img.shields.io/badge/Ruff-enabled-4c1?logo=ruff&logoColor=white)
 [![CodeQL](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/github-code-scanning/codeql)
 ![Code Quality & Security](https://github.com/Kajotte-studio/System-Autostart-Kajotte-Studio/actions/workflows/ci.yml/badge.svg)
-![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)
 
 ---
 
