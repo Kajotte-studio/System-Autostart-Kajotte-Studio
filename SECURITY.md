@@ -5,11 +5,10 @@
 ### Supported Versions
 Currently, only the latest release line of SAKS Beta is supported for security updates.
 
-| Version | Supported |
-| ------- | --------- |
-| 1.1.x   | Yes       |
-| 1.0.x   | No        |
-| < 1.0   | No        |
+| Version           | Supported |
+| ----------------- | --------- |
+| Latest version    | Yes       |
+| Previous versions | No        |
 
 ### Reporting a Vulnerability
 If you discover a security vulnerability, please do not open a public issue. Instead, report it directly to the author.
@@ -26,11 +25,10 @@ We appreciate your help in keeping this project secure.
 ### Wspierane wersje
 Obecnie tylko najnowsza linia wydawnicza SAKS Beta otrzymuje aktualizacje bezpieczeństwa.
 
-| Wersja | Wsparcie |
-| ------ | -------- |
-| 1.1.x  | Tak      |
-| 1.0.x  | Nie      |
-| < 1.0  | Nie      |
+| Wersja            | Wsparcie |
+| ----------------- | -------- |
+| Ostatnia wersja   | Tak      |
+| Poprzednie wersje | Nie      |
 
 ### Zgłaszanie podatności
 Jeśli znajdziesz błąd bezpieczeństwa, prosimy o nieotwieranie publicznego zgłoszenia (issue). Zamiast tego zgłoś go bezpośrednio do autora.
