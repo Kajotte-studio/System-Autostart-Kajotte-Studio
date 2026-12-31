@@ -863,6 +863,8 @@ class DiskMapApp:
         self._closing = False
         self._scanning = False
         self._scanning_snapshot: tuple[int, int, int] | None = None
+        self._scan_bar_geom: tuple[float, float, float, float] | None = None
+        self._last_scan_ui_ts = 0.0
 
         self._view_mode = "ring"  # "ring" (domyślny wykres kołowy) | "blocks" (treemap)
         self._active_tab = "items"  # "items" | "largest" | "cats"
@@ -1405,7 +1407,7 @@ class DiskMapApp:
         self._hovered_block_idx = None
         self._apply_view_mode_styles()
         self._set_hover_default()
-        self._draw_viz()
+        self._draw_viz(scanning_snapshot=self._scanning_snapshot)
 
     def _apply_view_mode_styles(self) -> None:
         for mode, btn in (("ring", self.btn_view_ring), ("blocks", self.btn_view_blocks)):
@@ -1441,6 +1443,7 @@ class DiskMapApp:
         self._selected_path = norm_path
         self._scanning = True
         self._scanning_snapshot = (0, 0, 0)
+        self._last_scan_ui_ts = 0.0
         self._stop_event.clear()
 
         try:
@@ -1502,6 +1505,23 @@ class DiskMapApp:
             self._stop_event.set()
             self.btn_stop.config(state="disabled", bg=BTN_NEUTRAL, fg=FG_MUTED, cursor="arrow")
 
+    @staticmethod
+    def _calc_scan_thumb_coords(x0: float, y0: float, bar_w: float, bar_h: float) -> tuple[float, float, float, float]:
+        """[PL] Oblicza współrzędne ruchomego segmentu paska skanowania. / [EN] Computes scanning bar thumb coords."""
+        seg_w = bar_w * 0.28
+        travel = bar_w - seg_w
+        phase = (time.monotonic() * 0.85) % 2.0
+        pos = phase if phase <= 1.0 else (2.0 - phase)
+        sx0 = x0 + travel * pos
+        return (sx0 + 1, y0 + 1, sx0 + seg_w - 1, y0 + bar_h - 1)
+
+    def _update_scan_bar(self) -> None:
+        """[PL] Płynnie przesuwa pasek skanowania bez przerysowywania całego Canvasu. / [EN] Moves scanning bar smoothly."""
+        if self._scan_bar_geom is None:
+            return
+        x0, y0, bar_w, bar_h = self._scan_bar_geom
+        self.viz_canvas.coords("scan_thumb", *self._calc_scan_thumb_coords(x0, y0, bar_w, bar_h))
+
     def _poll_scan(self) -> None:
         if self._closing:
             return
@@ -1513,6 +1533,7 @@ class DiskMapApp:
         if snap["done"]:
             self._scanning = False
             self._scanning_snapshot = None
+            self._scan_bar_geom = None
             self._poll_after_id = None
             self.btn_scan.config(state="normal", bg=BTN_GREEN, cursor="hand2")
             self.btn_browse.config(state="normal")
@@ -1560,20 +1581,35 @@ class DiskMapApp:
                 )
             return
 
-        self.var_kpi_scanned.set(_format_bytes(tb))
-        self.var_kpi_files.set(_format_int(tf))
-        self.var_kpi_dirs.set(_format_int(td))
-        cur_p = snap["path"]
-        if len(cur_p) > 52:
-            cur_p = "…" + cur_p[-51:]
-        self._set_status(
-            self._t("status_scanning").format(
-                files=_format_int(tf), size=_format_bytes(tb), path=cur_p,
-            ),
-            STATUS_INFO,
-        )
-        self._draw_viz(scanning_snapshot=(tb, tf, td))
-        self._poll_after_id = self.root.after(140, self._poll_scan)
+        self._scanning_snapshot = (tb, tf, td)
+        self._update_scan_bar()
+
+        now = time.monotonic()
+        if now - self._last_scan_ui_ts >= 0.14:
+            self._last_scan_ui_ts = now
+            self.var_kpi_scanned.set(_format_bytes(tb))
+            self.var_kpi_files.set(_format_int(tf))
+            self.var_kpi_dirs.set(_format_int(td))
+            cur_p = snap["path"]
+            if len(cur_p) > 52:
+                cur_p = "…" + cur_p[-51:]
+            self._set_status(
+                self._t("status_scanning").format(
+                    files=_format_int(tf), size=_format_bytes(tb), path=cur_p,
+                ),
+                STATUS_INFO,
+            )
+            if self._scan_bar_geom is not None:
+                self.viz_canvas.itemconfigure(
+                    "scan_text",
+                    text=self._t("canvas_scanning").format(
+                        size=_format_bytes(tb), files=_format_int(tf), dirs=_format_int(td),
+                    ),
+                )
+            else:
+                self._draw_viz(scanning_snapshot=(tb, tf, td))
+
+        self._poll_after_id = self.root.after(40, self._poll_scan)
 
     # --- Nawigacja po drzewie ---
 
@@ -1630,14 +1666,14 @@ class DiskMapApp:
             self.var_kpi_files.set(_format_int(cur.files_count))
             self.var_kpi_dirs.set(_format_int(cur.dirs_count))
             self._selected_path = cur.path
-        else:
+        elif not self._scanning:
             self.var_kpi_scanned.set("—")
             self.var_kpi_files.set("—")
             self.var_kpi_dirs.set("—")
 
         self._refresh_breadcrumbs()
         self._draw_disk_bar()
-        self._draw_viz()
+        self._draw_viz(scanning_snapshot=self._scanning_snapshot)
         self._refresh_right_panel()
         self._set_hover_default()
 
@@ -1952,6 +1988,7 @@ class DiskMapApp:
         c = self.viz_canvas
         c.delete("all")
         self._scanning_snapshot = scanning_snapshot
+        self._scan_bar_geom = None
         self._hovered_key = None
         self._hovered_block_idx = None
         self._treemap_rects.clear()
@@ -1966,12 +2003,27 @@ class DiskMapApp:
         if scanning_snapshot is not None:
             tb, tf, td = scanning_snapshot
             c.create_text(
-                w / 2, h / 2,
+                w / 2, h / 2 - 18,
                 text=self._t("canvas_scanning").format(
                     size=_format_bytes(tb), files=_format_int(tf), dirs=_format_int(td),
                 ),
                 fill=ACCENT, font=("Segoe UI", 10), justify="center",
+                tags="scan_text",
             )
+            bar_w = min(340, max(60, w - 40))
+            bar_h = 8
+            x0 = (w - bar_w) / 2
+            y0 = h / 2 + 38
+            c.create_rectangle(
+                x0, y0, x0 + bar_w, y0 + bar_h,
+                fill=BG_CARD, outline=BORDER_COLOR, tags="scan_track",
+            )
+            sx0, sy0, sx1, sy1 = self._calc_scan_thumb_coords(x0, y0, bar_w, bar_h)
+            c.create_rectangle(
+                sx0, sy0, sx1, sy1,
+                fill=ACCENT, outline="", tags="scan_thumb",
+            )
+            self._scan_bar_geom = (x0, y0, bar_w, bar_h)
             return
 
         cur = self._current_node()
@@ -2700,7 +2752,8 @@ class DiskMapApp:
         self._update_legend_texts()
         self._configure_tree_columns()
         self._refresh_view()
-        self._set_status(self._t("status_ready"), FG_MUTED)
+        if not self._scanning:
+            self._set_status(self._t("status_ready"), FG_MUTED)
 
 
 def open_tool(parent=None, lang=None):
