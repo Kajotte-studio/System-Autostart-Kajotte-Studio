@@ -165,6 +165,11 @@ TOOLS_MODULES_PL: list[tuple[str, str, str]] = [
         "Narzędzie do pomiaru szybkości zapisu i odczytu sekwencyjnego oraz losowego 4K (IOPS) dysków i nośników USB, z omijaniem cache systemu, wykresami porównawczymi oraz eksportem wyników do TXT, CSV i JSON.",
         "tools/disk_speed.py",
     ),
+    (
+        "Menedżer pakietu kajotte-studio-tools",
+        "Moduł do zarządzania pakietem kajotte-studio-tools w bieżącym środowisku Python. Pobiera aktualne dane, wydania i plik README na żywo z GitHub oraz PyPI, umożliwia instalację i aktualizację przez pip, a także udostępnia interaktywny podgląd kolorów ANSI, paska postępu oraz timera.",
+        "tools/kajotte_tools_manager.py",
+    ),
 ]
 
 TOOLS_MODULES_EN: list[tuple[str, str, str]] = [
@@ -278,6 +283,11 @@ TOOLS_MODULES_EN: list[tuple[str, str, str]] = [
         "A tool for benchmarking sequential read/write speeds and random 4K (IOPS) performance on drives and USB media, featuring OS cache bypass, comparison charts, and TXT/CSV/JSON exports.",
         "tools/disk_speed.py",
     ),
+    (
+        "kajotte-studio-tools Package Manager",
+        "A module for managing the kajotte-studio-tools package in the current Python environment. It fetches live metadata, releases, and the README from GitHub and PyPI, handles installation and upgrades via pip, and provides an interactive live preview of ANSI colors, progress bars, and timers.",
+        "tools/kajotte_tools_manager.py",
+    ),
 ]
 
 # ==============================================================================
@@ -312,6 +322,7 @@ TOOL_CATEGORY_MAP: dict[str, str] = {
     "saks_beta_size.py": "saks",
     "env_check.py": "saks",
     "license_checker.py": "saks",
+    "kajotte_tools_manager.py": "saks",
     # Audyt systemu i sieci
     "site_launcher.py": "audit",
     "system_pulse.py": "audit",
