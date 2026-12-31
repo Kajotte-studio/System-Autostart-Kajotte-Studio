@@ -15,7 +15,6 @@ import math
 import os
 from pathlib import Path
 import platform
-import random
 import subprocess # nosec B404
 import sys
 import time

@@ -11,7 +11,6 @@ EN: Classic old-Windows-style starfield screensaver — flying through space.
 
 from __future__ import annotations
 
-import math
 import os
 from pathlib import Path
 import platform
