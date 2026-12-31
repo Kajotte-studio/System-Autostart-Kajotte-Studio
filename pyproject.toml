@@ -3,7 +3,8 @@ line-length = 120
 target-version = "py310"
 
 [tool.ruff.lint]
-# E/W = pycodestyle (podstawy stylu), F = Pyflakes (realne błędy i nieużywane importy)
+# E/W = pycodestyle, F = Pyflakes (realne błędy, nieużywane importy, literówki w zmiennych)
 select = ["E", "F", "W"]
-# Ignorujemy długie linie (E501), brak Entera na końcu (W292) i importy niżej w pliku (E402)
-ignore = ["E501", "W292", "E402"]
+# Ignorujemy wyłącznie kosmetykę: długie linie, brak Entera na końcu, importy niżej w pliku,
+# przypisania lambda, jednoliterowe nazwy zmiennych oraz niewidoczne spacje na końcu linii
+ignore = ["E501", "W292", "E402", "E731", "E741", "W291", "W293"]
