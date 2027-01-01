@@ -16,6 +16,18 @@ Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ## [Unreleased]
 
+### Security (EN)
+- Hardened TLS connections in `tools/web_audit.py` by enforcing `TLSv1.2` as the minimum protocol version (CodeQL alert #2).
+- Updated `AUTHOR_TRAIL_RE` in `tools/license_checker.py` to match both `-->` and `--!>` HTML comment terminators (CodeQL alert #3).
+- Added explicit read-only `permissions: contents: read` to `.github/workflows/ci.yml` (CodeQL alerts #4, #5).
+- Reviewed and dismissed CodeQL alert #1 in `guide/activity_analyzer.py` as a false positive (local JSON storage with no secrets).
+
+### Bezpieczeństwo (PL)
+- Utwardzono połączenia TLS w `tools/web_audit.py` przez wymuszenie minimalnej wersji protokołu `TLSv1.2` (alert CodeQL #2).
+- Zaktualizowano `AUTHOR_TRAIL_RE` w `tools/license_checker.py`, aby obsługiwało oba zakończenia komentarza HTML: `-->` oraz `--!>` (alert CodeQL #3).
+- Dodano jawne uprawnienia tylko do odczytu (`permissions: contents: read`) w `.github/workflows/ci.yml` (alerty CodeQL #4, #5).
+- Zweryfikowano i zamknięto alert CodeQL #1 w `guide/activity_analyzer.py` jako fałszywy alarm (lokalny plik JSON bez sekretów).
+
 ### Added (EN)
 - Added **GitHub Repositories Inspector** (`tools/github_repos_inspector.py`) — discovers public repositories for a GitHub user/org (default: `Kajotte-studio`), extracts detected versions, Python requirements, latest releases, and Markdown README headings, and supports JSON export.
 
