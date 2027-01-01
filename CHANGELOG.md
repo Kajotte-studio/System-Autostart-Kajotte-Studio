@@ -180,7 +180,7 @@
 - **Wymagania i licencje:** Python 3.11 lub nowszy (zalecany Python 3.15) z biblioteką `tkinter` na Windows, Linux i macOS; start przez `login.py` (`setup.py` tworzy ustawienia w `data/config/saks_config.json`). Pełny system na licencji **GNU GPLv3** (`LICENSE`), wybrane samodzielne moduły na licencji **MIT** w Centrum pobierania na `kajotte-studio.com`.
 - **Pełny przegląd projektów:** [Przegląd projektów SAKS Beta 1.1 (PL)](https://kajotte-studio.com/saks_v11_pl.html).
 
-## [1.0.0] - 2026-12
+## [1.0.0] - 2026-12-07
 
 ### (EN) Added
 - **Main entry launcher (`login.py`):** integrated startup script that validates `saks_config.json`, launches the `setup.py` wizard when unconfigured, and runs via `python login.py`.
