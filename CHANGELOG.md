@@ -8,7 +8,7 @@
 
 (PL) Wszystkie istotne zmiany w projekcie **System Autostart Kajotte Studio (SAKS Beta)** są dokumentowane w tym pliku.
 
-(PL) Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [Semantyczne wersjonowanie](https://semver.org/lang/pl/).
+(PL) Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [semantyczne wersjonowanie](https://semver.org/lang/pl/).
 
 ## (EN) [Unreleased] / (PL) [Niewydany]
 
