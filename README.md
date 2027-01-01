@@ -52,7 +52,8 @@ The project serves as an advanced **digital workshop** built around a **zero-ext
 - [x] stable / v1.1
 - [x] stable / v1.1.1
 - [x] stable / v1.1.2
-- [x] stable / v1.2.0 <sub>[ Current release ]</sub>
+- [x] stable / v1.2.0
+- [x] stable / v1.2.1 <sub>[ Current release ]</sub>
 
 ### 🔄 Project Evolution: SAKS Alpha → SAKS Beta
 
@@ -72,6 +73,12 @@ The main launcher and primary entry point for the system is the **`login.py`** s
 ---
 
 ### 📜 Release History (Changelog)
+
+#### 🚀 Version 1.2.1 (SAKS Beta 1.2.1)
+- **Release Date:** January 2027
+- **Fixed:**
+  - Fixed missing text labels on the **Open** and **Copy** buttons inside link cards in the **GitHub & PyPI Links** tab of `tools/kajotte_tools_manager.py`.
+  - Added automatic text wrapping (`wraplength`) for long URLs in link cards and improved button background contrast for narrower window widths.
 
 #### 🚀 Version 1.2.0 (SAKS Beta 1.2.0)
 - **Release Date:** December 2026
@@ -182,7 +189,8 @@ Projekt stanowi zaawansowany **cyfrowy warsztat** oparty na zasadzie **braku ci�
 - [x] stabilna / v1.1
 - [x] stabilna / v1.1.1
 - [x] stabilna / v1.1.2
-- [x] stabilna / v1.2.0 <sub>[ Aktualne wydanie ]</sub>
+- [x] stabilna / v1.2.0
+- [x] stabilna / v1.2.1 <sub>[ Aktualne wydanie ]</sub>
 
 ### 🔄 Ewolucja projektu: SAKS Alpha → SAKS Beta
 
@@ -202,6 +210,12 @@ Głównym programem startowym oraz punktem wejścia do systemu jest skrypt **`lo
 ---
 
 ### 📜 Historia aktualizacji (Changelog)
+
+#### 🚀 Wersja 1.2.1 (SAKS Beta 1.2.1)
+- **Data publikacji:** Styczeń 2027
+- **Poprawiono:**
+  - Naprawiono brakujące etykiety na przyciskach **Otwórz** i **Kopiuj** na kartach w zakładce **Linki z GitHub i PyPI** w module `tools/kajotte_tools_manager.py`.
+  - Dodano automatyczne zawijanie (`wraplength`) długich adresów URL na kartach linków oraz poprawiono kontrast tła przycisków dla węższego okna.
 
 #### 🚀 Wersja 1.2.0 (SAKS Beta 1.2.0)
 - **Data publikacji:** Grudzień 2026
