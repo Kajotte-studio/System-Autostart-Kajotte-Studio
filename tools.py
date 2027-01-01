@@ -170,6 +170,11 @@ TOOLS_MODULES_PL: list[tuple[str, str, str]] = [
         "Moduł do zarządzania pakietem kajotte-studio-tools w bieżącym środowisku Python. Pobiera aktualne dane, wydania i plik README na żywo z GitHub oraz PyPI, umożliwia instalację i aktualizację przez pip, a także udostępnia interaktywny podgląd kolorów ANSI, paska postępu oraz timera.",
         "tools/kajotte_tools_manager.py",
     ),
+    (
+        "Inspektor repozytoriów GitHub",
+        "Wyszukuje publiczne repozytoria GitHub (domyślnie Kajotte-studio), odczytuje wykryte wersje, wymagania Pythona, najnowsze wydania oraz nagłówki z README.md i pozwala wyeksportować raport do JSON.",
+        "tools/github_repos_inspector.py",
+    ),
 ]
 
 TOOLS_MODULES_EN: list[tuple[str, str, str]] = [
@@ -288,6 +293,11 @@ TOOLS_MODULES_EN: list[tuple[str, str, str]] = [
         "A module for managing the kajotte-studio-tools package in the current Python environment. It fetches live metadata, releases, and the README from GitHub and PyPI, handles installation and upgrades via pip, and provides an interactive live preview of ANSI colors, progress bars, and timers.",
         "tools/kajotte_tools_manager.py",
     ),
+    (
+        "GitHub Repositories Inspector",
+        "Discovers public GitHub repositories (default: Kajotte-studio), extracts detected versions, Python requirements, latest releases, and README.md headings, and supports exporting the report to JSON.",
+        "tools/github_repos_inspector.py",
+    ),
 ]
 
 # ==============================================================================
@@ -330,6 +340,7 @@ TOOL_CATEGORY_MAP: dict[str, str] = {
     "autorun_audit.py": "audit",
     "web_audit.py": "audit",
     "code_auditor.py": "audit",
+    "github_repos_inspector.py": "audit",
     # Dyski i pliki
     "disk_map.py": "disk",
     "disk_speed.py": "disk",

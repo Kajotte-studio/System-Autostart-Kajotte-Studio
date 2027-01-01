@@ -14,6 +14,16 @@ Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ---
 
+## [Unreleased]
+
+### Added (EN)
+- Added **GitHub Repositories Inspector** (`tools/github_repos_inspector.py`) — discovers public repositories for a GitHub user/org (default: `Kajotte-studio`), extracts detected versions, Python requirements, latest releases, and Markdown README headings, and supports JSON export.
+
+### Dodano (PL)
+- Dodano moduł **Inspektor repozytoriów GitHub** (`tools/github_repos_inspector.py`) — wyszukuje publiczne repozytoria użytkownika/organizacji GitHub (domyślnie `Kajotte-studio`), wyciąga wykryte wersje, wymagania Pythona, najnowsze wydania oraz nagłówki z `README.md` i umożliwia eksport raportu do JSON.
+
+---
+
 ## [1.2.1] - 2027-01-01
 
 ### Fixed
