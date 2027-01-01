@@ -19,10 +19,14 @@
 -
 
 ### (EN) Changed
--
+**Changelog update in the `saks` repository**
+
+The changelog (`CHANGELOG.md`) in the `saks` repository has been updated and refined to ensure it remains accurate, consistent, and easy to read for both the team and users.
 
 ### (PL) Zmieniono
--
+**Aktualizacja dziennika zmian w repozytorium `saks`**
+
+Poprawiono plik dziennika zmian (`CHANGELOG.md`) w repozytorium `saks`, aby zapewnić jego aktualność, spójność oraz czytelność dla zespołu i użytkowników.
 
 ### (EN) Fixed
 -
