@@ -19,12 +19,10 @@
 -
 
 ### (EN) Changed
-**Changelog update in the `saks` repository**
 
 Updated and corrected the changelog (`CHANGELOG.md`) in the **saks** repository.
 
 ### (PL) Zmieniono
-**Aktualizacja dziennika zmian w repozytorium `saks`**
 
 Zaktualizowano i poprawiono dziennik zmian (`CHANGELOG.md`) w repozytorium **saks**.
 
