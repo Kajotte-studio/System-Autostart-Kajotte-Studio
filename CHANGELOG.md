@@ -10,7 +10,7 @@
 
 (PL) Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [Semantyczne wersjonowanie](https://semver.org/lang/pl/).
 
-## (EN) [Unreleased] / (PL) [Niewydany]
+## [1.3.0] - 2027-01-01
 
 ### (EN) Security
 - Hardened TLS connections in `tools/web_audit.py` by enforcing `TLSv1.2` as the minimum protocol version (CodeQL alert #2).
@@ -26,9 +26,19 @@
 
 ### (EN) Added
 - Added **GitHub Repositories Inspector** (`tools/github_repos_inspector.py`) — discovers public repositories for a GitHub user/org (default: `Kajotte-studio`), extracts detected versions, Python requirements, latest releases, and Markdown README headings, and supports JSON export.
+- Added bilingual **SAKS Beta Releases Portal** on `kajotte-studio.com` ([saks_releases_en.html](https://kajotte-studio.com/saks_releases_en.html)), fetching `CHANGELOG.md` and `README.md` directly from GitHub raw files without REST API rate limits.
 
 ### (PL) Dodano
 - Dodano moduł **Inspektor repozytoriów GitHub** (`tools/github_repos_inspector.py`) — wyszukuje publiczne repozytoria użytkownika/organizacji GitHub (domyślnie `Kajotte-studio`), wyciąga wykryte wersje, wymagania Pythona, najnowsze wydania oraz nagłówki z `README.md` i umożliwia eksport raportu do JSON.
+- Dodano dwujęzyczny **portal wydań SAKS Beta** na `kajotte-studio.com` ([saks_releases_pl.html](https://kajotte-studio.com/saks_releases_pl.html)), pobierający `CHANGELOG.md` i `README.md` bezpośrednio z surowych plików na GitHubie bez limitów REST API.
+
+### (EN) Changed
+- Reworked `README.md` into a permanent, version-agnostic documentation hub linking directly to the live releases portal and `CHANGELOG.md`.
+- Standardized `CHANGELOG.md` with `(EN)` / `(PL)` language tags and backfilled full release notes for versions `1.0.0`–`1.2.1`.
+
+### (PL) Zmieniono
+- Przebudowano `README.md` na uniwersalne centrum dokumentacji niezależne od numeru wersji, kierujące do portalu wydań i pliku `CHANGELOG.md`.
+- Ujednolicono `CHANGELOG.md` przy użyciu tagów językowych `(EN)` / `(PL)` oraz uzupełniono pełną historię zmian dla wersji `1.0.0`–`1.2.1`.
 
 ## [1.2.1] - 2027-01-01
 
@@ -136,8 +146,8 @@
 - **Zabezpieczenie kluczem USB i strażnik w tle:**
   - `usb_key_setup.py` — konfiguracja pendrive’a jako fizycznego klucza (`.saks_key`) bez formatowania nośnika i bez utraty danych, z diagnostyką błędów zapisu oraz porównywaniem skrótów SHA-256 (`hmac.compare_digest`).
   - `usb_key_guard.py` — niewidoczny proces w tle (`pythonw.exe` na Windows lub oderwana sesja na Linux/macOS) z blokadą pojedynczej instancji `.lock`, wykrywaniem wybudzenia po uśpieniu oraz konfigurowalną reakcją po wyjęciu klucza (blokada ekranu, zapis do `data/usb_key_guard.json` lub opóźnione wyłączenie).
-  - Zarządzanie strażnikiem w Narzędziach — dedykowane akcje **Sprawdź strażnika**, **Dodaj strażnika**, **Usuń strażnika** oraz **Wyczyść strażnika** (pełne czyszczenie wymaga podłączenia skonfigurowanego nośnika USB).
-- **Wieloplatformowy autostart (poziom użytkownika):** `system_autostart.py`, `setup_autostart.py` oraz `remove_autostart.py` — konfiguracja i usuwanie autostartu bez uprawnień administratora na Windows (`HKCU\...\Run` z `pythonw.exe`), Linux (`~/.config/autostart/*.desktop`) oraz macOS (`~/Library/LaunchAgents/*.plist`).
+  - Zarządzanie strażnikiem w Narzędziach — dedykowane akcje **Sprawdź strażnika**, **Dodaj strażnika**, **Usuń strażnika** oraz **Wyczyść strażnika** (pełne czyszczenie wymagające podłączenia skonfigurowanego nośnika USB).
+- **Wieloplatformowy autostart (poziom użytkownika):** `system_autostart.py`, `setup_autostart.py` oraz `remove_autostart.py` — konfiguracja i usuwanie autostartu na poziomie bieżącego użytkownika (bez uprawnień administratora) na Windows (`HKCU\...\Run` z `pythonw.exe`), Linux (`~/.config/autostart/*.desktop`) oraz macOS (`~/Library/LaunchAgents/*.plist`).
 - **Narzędzia systemowe i audytowe (`tools/`) — widok kategorii** z rozwijanymi sekcjami, przełącznikiem na klasyczną listę oraz automatycznym wykrywaniem własnych skryptów `.py` w `tools/`:
   - **SAKS i projekt:** `autostart_stats.py` (statystyki startu), `structure_explorer.py` (drzewo projektu i podgląd dokumentacji `.py` przez `ast`), `cache_clean.py`, `saks_beta_size.py`, `env_check.py` (kontrola Pythona 3.11+, `venv`, PEP 668), `license_checker.py`.
   - **Audyt systemu i sieci (tryb read-only):** `system_pulse.py` (CPU, RAM, dyski, procesy), `netwatch.py` (porty i połączenia sieciowe), `autorun_audit.py` (autostart i usługi na Windows/Linux/macOS), `web_audit.py` (certyfikaty SSL/TLS i nagłówki HTTP/CSP).
