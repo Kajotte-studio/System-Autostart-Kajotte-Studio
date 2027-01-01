@@ -143,7 +143,7 @@
 ## [1.1.0] - 2026-12-28
 
 ### (EN) Added
-- Expanded SAKS Beta into a full cross-platform Python ecosystem (**more than 140 files, including 111 `.py` modules**), built on the Python standard library and `tkinter` (optional `kajotte-studio-tools` for terminal colors), with full PL/EN bilingual support and `SAKS_SESSION_KEY` session protection.
+- Expanded SAKS Beta into a full cross-platform Python ecosystem (**more than 140 files, including 111 `.py` modules**), built on the Python standard library and `tkinter` (`kajotte-studio-tools` for terminal colors), with full PL/EN bilingual support and `SAKS_SESSION_KEY` session protection.
 - **USB hardware key & background guard:**
   - `usb_key_setup.py` — configures a USB flash drive as a hardware key (`.saks_key`) without formatting or touching existing files, featuring OS-level write error diagnostics and constant-time SHA-256 verification (`hmac.compare_digest`).
   - `usb_key_guard.py` — silent background watcher (`pythonw.exe` on Windows or a detached session on Linux/macOS) with a `.lock` single-instance guard, wake-from-sleep detection, and configurable missing-key actions (screen lock, JSON logging to `data/usb_key_guard.json`, or delayed shutdown).
@@ -162,7 +162,7 @@
 - **Full showcase:** [SAKS Beta 1.1 Showcase (EN)](https://kajotte-studio.com/saks_v11_en.html).
 
 ### (PL) Dodano
-- Rozbudowano SAKS Beta do pełnego, wieloplatformowego ekosystemu w Pythonie (**więcej niż 140 plików, w tym 111 modułów `.py`**), opartego na bibliotece standardowej Pythona i `tkinter` (opcjonalny pakiet `kajotte-studio-tools` do obsługi kolorów w terminalu), z pełnym wsparciem dwujęzycznym (PL/EN) oraz ochroną sesji (`SAKS_SESSION_KEY`).
+- Rozbudowano SAKS Beta do pełnego, wieloplatformowego ekosystemu w Pythonie (**więcej niż 140 plików, w tym 111 modułów `.py`**), opartego na bibliotece standardowej Pythona i `tkinter` (pakiet `kajotte-studio-tools` do obsługi kolorów w terminalu), z pełnym wsparciem dwujęzycznym (PL/EN) oraz ochroną sesji (`SAKS_SESSION_KEY`).
 - **Zabezpieczenie kluczem USB i strażnik w tle:**
   - `usb_key_setup.py` — konfiguracja pendrive’a jako fizycznego klucza (`.saks_key`) bez formatowania nośnika i bez utraty danych, z diagnostyką błędów zapisu oraz porównywaniem skrótów SHA-256 (`hmac.compare_digest`).
   - `usb_key_guard.py` — niewidoczny proces w tle (`pythonw.exe` na Windows lub oderwana sesja na Linux/macOS) z blokadą pojedynczej instancji `.lock`, wykrywaniem wybudzenia po uśpieniu oraz konfigurowalną reakcją po wyjęciu klucza (blokada ekranu, zapis do `data/usb_key_guard.json` lub opóźnione wyłączenie).
