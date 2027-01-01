@@ -14,7 +14,7 @@ Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ---
 
-## (EN) [Unreleased]
+## (EN) [Unreleased] / (PL) [Niewydany]
 
 ### (EN) Security
 - Hardened TLS connections in `tools/web_audit.py` by enforcing `TLSv1.2` as the minimum protocol version (CodeQL alert #2).
