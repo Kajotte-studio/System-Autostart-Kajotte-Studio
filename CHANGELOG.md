@@ -13,18 +13,18 @@
 ## (EN) [Unreleased] / (PL) [Niewydany]
 
 ### (EN) Added
--
+- Added new wallpapers to SAKS Beta resources.
 
 ### (PL) Dodano
--
+- Dodano nowe tapety do zasobów SAKS Beta.
 
 ### (EN) Changed
-
-Updated and corrected the changelog (`CHANGELOG.md`) in the **saks** repository.
+- Renamed the `pegaz` graphic/file to `pegasus` for naming consistency.
+- Updated and corrected the changelog (`CHANGELOG.md`) in the **saks** repository.
 
 ### (PL) Zmieniono
-
-Zaktualizowano i poprawiono dziennik zmian (`CHANGELOG.md`) w repozytorium **saks**.
+- Zmieniono nazwę pliku/grafiki `pegaz` na `pegasus` dla zachowania spójności nazewnictwa.
+- Zaktualizowano i poprawiono dziennik zmian (`CHANGELOG.md`) w repozytorium **saks**.
 
 ### (EN) Fixed
 -
