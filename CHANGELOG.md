@@ -34,11 +34,11 @@
 
 ### (EN) Fixed
 - Fixed missing text labels on the **Open** and **Copy** buttons inside link cards in the **GitHub & PyPI Links** tab of `tools/kajotte_tools_manager.py`.
-- Added automatic text wrapping (`wraplength`) for long URLs in link cards and improved button background contrast for narrower window widths.
+- Added automatic text wrapping (`wraplength`) for long URLs in link cards and improved button background contrast so actions remain clearly visible at narrower window widths.
 
 ### (PL) Poprawiono
 - Naprawiono brakujące etykiety na przyciskach **Otwórz** i **Kopiuj** na kartach w zakładce **Linki z GitHub i PyPI** w module `tools/kajotte_tools_manager.py`.
-- Dodano automatyczne zawijanie (`wraplength`) długich adresów URL na kartach linków oraz poprawiono kontrast tła przycisków dla węższego okna.
+- Dodano automatyczne zawijanie (`wraplength`) długich adresów URL na kartach linków oraz poprawiono kontrast tła przycisków, aby były wyraźnie widoczne również przy węższym oknie.
 
 ## [1.2.0] - 2026-12-31
 
@@ -56,9 +56,11 @@
 
 ### (EN) Changed
 - Updated Python version in GitHub Actions workflows (`ci.yml`, `python-app.yml`) to dynamic `"3.x"` so checks always run on the latest stable Python 3 release.
+- Updated `SECURITY.md` with version-agnostic support tables (`Latest version` / `Previous versions`).
 
 ### (PL) Zmieniono
 - Zmieniono wersję Pythona w plikach workflow GitHub Actions (`ci.yml`, `python-app.yml`) na dynamiczną `"3.x"`, aby testy zawsze uruchamiały się na najnowszej stabilnej wersji Pythona 3.
+- Zaktualizowano `SECURITY.md`, wprowadzając uniwersalne tabele wsparcia (`Ostatnia wersja` / `Poprzednie wersje`).
 
 ### (EN) Removed
 - Removed unused imports:
@@ -72,50 +74,98 @@
   - `math` w `tools/qr_generator.py` oraz `tools/screensaver/starfield.py`
   - `random` w `tools/screensaver/lorenz.py`
 
-## [1.1.2] - 2026-12
+## [1.1.2] - 2026-12-30
 
-### (EN) Fixed
-- [TODO: add exact release notes from GitHub Release v1.1.2]
+### (EN) Changed
+- **Centralized versioning (`version_data.py`):** Added support for patch version tracking via `saks-beta/ver_correction.txt` so every module displays the exact current version.
+- **Update module (`update.py`):**
+  - Enlarged the window (`640×640`) and added automatic text wrapping to prevent clipped lines.
+  - Added installer (`setup`) status verification on a separate line for the GitHub GPLv3 channel.
+  - Kept the `kajotte-studio.com` MIT channel focused on base version checks only.
+  - Simplified bilingual (PL/EN) messages to be clearer and less technical for end users.
+- **Version:** Set `saks-beta/ver_correction.txt` to `2` (`v1.1.2`).
 
-### (PL) Poprawiono
-- [TODO: uzupełnij dokładny opis zmian z wydania GitHub v1.1.2]
+### (PL) Zmieniono
+- **Centralne wersjonowanie (`version_data.py`):** Dodano odczyt numeru poprawki z pliku `saks-beta/ver_correction.txt`, dzięki czemu każdy moduł wyświetla aktualną wersję aplikacji.
+- **Moduł aktualizacji (`update.py`):**
+  - Powiększono okno (`640×640`) i dodano automatyczne zawijanie tekstu, eliminując problem ucinanych linii.
+  - Dodano wyświetlanie statusu aktualności instalatora (`setup`) w osobnej linii dla kanału GitHub (GNU GPLv3).
+  - Pozostawiono sprawdzanie wyłącznie wersji bazowej dla kanału modułów MIT na `kajotte-studio.com`.
+  - Uproszczono komunikaty dwujęzyczne (PL/EN), aby były bardziej przejrzyste i zrozumiałe dla użytkowników.
+- **Wersja:** Ustawiono wartość `2` w pliku `saks-beta/ver_correction.txt` (`v1.1.2`).
 
-## [1.1.1] - 2026-12
+## [1.1.1] - 2026-12-29
 
-### (EN) Fixed
-- [TODO: add exact release notes from GitHub Release v1.1.1]
+### (EN) Changed
+- Minor maintenance release focused on repository configuration, automation, and documentation clarity (no functional changes to application modules).
+- **Dependabot configuration:** Fixed YAML indentation and updated the target `directory` path to the repository root (`/`).
+- **GitHub Actions workflow:** Adjusted and verified workflow configuration for cleaner repository automation.
+- **Documentation (`README.md`):** Applied minor text, formatting, and clarity improvements.
+- **Version:** `saks-beta/ver.txt` set to `1.1`.
 
-### (PL) Poprawiono
-- [TODO: uzupełnij dokładny opis zmian z wydania GitHub v1.1.1]
+### (PL) Zmieniono
+- Drobna aktualizacja techniczna skupiona na konfiguracji repozytorium, automatyzacji oraz przejrzystości dokumentacji (brak zmian w działaniu samych modułów programu).
+- **Konfiguracja Dependabot:** Poprawiono wcięcia w pliku YAML oraz zmieniono ścieżkę `directory` na katalog główny repozytorium (`/`).
+- **GitHub Actions workflow:** Poprawiono i zweryfikowano konfigurację workflow dla sprawnej automatyzacji repozytorium.
+- **Dokumentacja (`README.md`):** Wprowadzono drobne poprawki tekstowe, formatowania i czytelności.
+- **Wersja:** `saks-beta/ver.txt` ustawiony na numer `1.1`.
 
-## [1.1.0] - 2026-12
+## [1.1.0] - 2026-12-28
 
 ### (EN) Added
-- Major expansion to **more than 140 files (111 `.py` modules)** organized across dedicated subsystems (`tools/`, `time_tools/`, `calc/`, `guide/`, `notes_tools/`, `entertainment/`).
-- Background **USB Key Guard** (`usb_key_guard.py`) with sleep detection, `.lock` single-instance guard, JSON logging, and full management in Tools (Check / Add / Remove / Purge).
-- **Dual-channel Updater** (`update.py`) reading local `saks-beta/ver.txt` and verifying both `kajotte-studio.com` (MIT) and GitHub (GPLv3).
-- **Categorized Tools Hub** featuring 20+ utilities (`system_pulse.py`, `netwatch.py`, `autorun_audit.py`, `web_audit.py`, `meta_inspector.py`, `verifier.py`, `disk_map.py`, `structure_explorer.py`, `license_checker.py`, `env_check.py`, `qr_generator.py`, `barcode.py`, Wallpaper Manager, and screensavers).
-- **Productivity, time, astronomy, and guides:** Astronomical Calendar (`calendar.py`) with login reminders, Solar Day calculator, Markdown Notes & Checklist Planner (`notes_planner.py`), multi-tab HTML notebook (`notebook.py`), Studio Metronome (`music_metronome.py`), Electro Lab (`electro_lab.py`), and Photo/Astro Planner.
-- **Entertainment (`entertainment/`):** Space and heritage portals plus offline Python games.
-- Full overview of the release: [SAKS Beta 1.1 Showcase (EN)](https://kajotte-studio.com/saks_v11_en.html).
+- Expanded SAKS Beta into a full cross-platform Python ecosystem (**more than 140 files, including 111 `.py` modules**), built on the Python standard library and `tkinter` (optional `kajotte-studio-tools` for terminal colors), with full PL/EN bilingual support and `SAKS_SESSION_KEY` session protection.
+- **USB hardware key & background guard:**
+  - `usb_key_setup.py` — configures a USB flash drive as a hardware key (`.saks_key`) without formatting or touching existing files, featuring OS-level write error diagnostics and constant-time SHA-256 verification (`hmac.compare_digest`).
+  - `usb_key_guard.py` — silent background watcher (`pythonw.exe` on Windows or a detached session on Linux/macOS) with a `.lock` single-instance guard, wake-from-sleep detection, and configurable missing-key actions (screen lock, JSON logging to `data/usb_key_guard.json`, or delayed shutdown).
+  - Tools panel integration with **Check guard**, **Add guard**, **Remove guard**, and **Purge guard** actions (full cleanup requires the configured USB key to be plugged in).
+- **Cross-platform user-level autostart:** `system_autostart.py`, `setup_autostart.py`, and `remove_autostart.py` — registers and removes autostart entries without admin/root privileges on Windows (`HKCU\...\Run` with `pythonw.exe`), Linux (`~/.config/autostart/*.desktop`), and macOS (`~/Library/LaunchAgents/*.plist`).
+- **System & audit tools (`tools/`) — categorized view** with collapsible sections, flat-list toggle, and automatic discovery of custom `.py` scripts placed in `tools/`:
+  - **SAKS & Project:** `autostart_stats.py` (startup and log analyzer), `structure_explorer.py` (AST-based `.py` documentation and directory tree viewer), `cache_clean.py`, `saks_beta_size.py`, `env_check.py` (Python 3.11+, `venv`, and PEP 668 diagnostics), `license_checker.py`.
+  - **System & Network Audit (read-only):** `system_pulse.py` (CPU, RAM, disks, processes), `netwatch.py` (open ports and active connections), `autorun_audit.py` (startup entries and services on Windows/Linux/macOS), `web_audit.py` (SSL/TLS certificates and HTTP/CSP headers).
+  - **Disks & Files:** `disk_map.py`, `verifier.py` (checksum verification and `.json` manifests), `meta_inspector.py` (magic-byte inspection, EXIF/GPS/XMP detection, and lossless metadata stripping).
+  - **Code & Generators:** `qr_generator.py` (ISO/IEC 18004) and `barcode.py`.
+  - **Notes & Productivity:** multi-tab `notebook.py` and offline Markdown & checklist planner `notes_planner.py`.
+  - **Desktop & Shortcuts:** `site_launcher.py` (1–100 online/offline sites), `wallpaper_manager.py`, and vector screensavers (`screensavers.py`).
+- **Time, astronomy, guides & entertainment:** expanded NOAA solar day calculator, Moon phases, world time zones, EN-PL dictionary with auto-discovered submodules in `guide/dictionary/`, studio metronome, `activity_analyzer.py`, photo/astro planner, and offline games.
+- **Diagnostics (`raport_saks.py`):** local environment report generator ready for GitHub Issues (excludes passwords and `SAKS_SESSION_KEY`).
+- **Requirements & licensing:** Python 3.11+ (Python 3.15 recommended) with `tkinter` on Windows, Linux, and macOS; launched via `login.py` (`setup.py` initializes `data/config/saks_config.json`). Full suite under **GNU GPLv3** (`LICENSE`), standalone modules under **MIT** in the Download Center on `kajotte-studio.com`.
+- **Full showcase:** [SAKS Beta 1.1 Showcase (EN)](https://kajotte-studio.com/saks_v11_en.html).
 
 ### (PL) Dodano
-- Rozbudowa ekosystemu do **więcej niż 140 plików (111 modułów `.py`)** uporządkowanych w dedykowanych katalogach (`tools/`, `time_tools/`, `calc/`, `guide/`, `notes_tools/`, `entertainment/`).
-- Niewidoczny w tle **Strażnik klucza USB** (`usb_key_guard.py`) z wykrywaniem wybudzenia, blokadą pojedynczej instancji `.lock`, logowaniem JSON i pełnym zarządzaniem w Narzędziach (Sprawdź / Dodaj / Usuń / Wyczyść).
-- **Dwukanałowy moduł aktualizacji** (`update.py`) odczytujący lokalną wersję z `saks-beta/ver.txt` i sprawdzający niezależnie `kajotte-studio.com` (MIT) oraz GitHub (GPLv3).
-- **Widok kategorii w Narzędziach** z ponad 20 modułami (`system_pulse.py`, `netwatch.py`, `autorun_audit.py`, `web_audit.py`, `meta_inspector.py`, `verifier.py`, `disk_map.py`, `structure_explorer.py`, `license_checker.py`, `env_check.py`, `qr_generator.py`, `barcode.py`, Menedżer tapety i wygaszacze ekranu).
-- **Produktywność, czas, astronomia i poradniki:** Kalendarz astronomiczny (`calendar.py`) z przypomnieniami przy logowaniu, Kalkulator dnia słonecznego, Planer notatek Markdown i checklist (`notes_planner.py`), wielokartowy notatnik z edytorem HTML (`notebook.py`), Metronom studyjny (`music_metronome.py`), Electro Lab (`electro_lab.py`) oraz Planer foto/astro.
-- **Rozrywka (`entertainment/`):** Integracja z portalami kosmicznym i dziedzictwa oraz gry offline w Pythonie.
-- Pełny opis wydania: [Przegląd projektów SAKS Beta 1.1 (PL)](https://kajotte-studio.com/saks_v11_pl.html).
+- Rozbudowano SAKS Beta do pełnego, wieloplatformowego ekosystemu w Pythonie (**więcej niż 140 plików, w tym 111 modułów `.py`**), opartego na bibliotece standardowej Pythona i `tkinter` (opcjonalny pakiet `kajotte-studio-tools` do obsługi kolorów w terminalu), z pełnym wsparciem dwujęzycznym (PL/EN) oraz ochroną sesji (`SAKS_SESSION_KEY`).
+- **Zabezpieczenie kluczem USB i strażnik w tle:**
+  - `usb_key_setup.py` — konfiguracja pendrive’a jako fizycznego klucza (`.saks_key`) bez formatowania nośnika i bez utraty danych, z diagnostyką błędów zapisu oraz porównywaniem skrótów SHA-256 (`hmac.compare_digest`).
+  - `usb_key_guard.py` — niewidoczny proces w tle (`pythonw.exe` na Windows lub oderwana sesja na Linux/macOS) z blokadą pojedynczej instancji `.lock`, wykrywaniem wybudzenia po uśpieniu oraz konfigurowalną reakcją po wyjęciu klucza (blokada ekranu, zapis do `data/usb_key_guard.json` lub opóźnione wyłączenie).
+  - Zarządzanie strażnikiem w Narzędziach — dedykowane akcje **Sprawdź strażnika**, **Dodaj strażnika**, **Usuń strażnika** oraz **Wyczyść strażnika** (pełne czyszczenie wymaga podłączenia skonfigurowanego nośnika USB).
+- **Wieloplatformowy autostart (poziom użytkownika):** `system_autostart.py`, `setup_autostart.py` oraz `remove_autostart.py` — konfiguracja i usuwanie autostartu bez uprawnień administratora na Windows (`HKCU\...\Run` z `pythonw.exe`), Linux (`~/.config/autostart/*.desktop`) oraz macOS (`~/Library/LaunchAgents/*.plist`).
+- **Narzędzia systemowe i audytowe (`tools/`) — widok kategorii** z rozwijanymi sekcjami, przełącznikiem na klasyczną listę oraz automatycznym wykrywaniem własnych skryptów `.py` w `tools/`:
+  - **SAKS i projekt:** `autostart_stats.py` (statystyki startu), `structure_explorer.py` (drzewo projektu i podgląd dokumentacji `.py` przez `ast`), `cache_clean.py`, `saks_beta_size.py`, `env_check.py` (kontrola Pythona 3.11+, `venv`, PEP 668), `license_checker.py`.
+  - **Audyt systemu i sieci (tryb read-only):** `system_pulse.py` (CPU, RAM, dyski, procesy), `netwatch.py` (porty i połączenia sieciowe), `autorun_audit.py` (autostart i usługi na Windows/Linux/macOS), `web_audit.py` (certyfikaty SSL/TLS i nagłówki HTTP/CSP).
+  - **Dyski i pliki:** `disk_map.py`, `verifier.py` (sumy kontrolne i manifesty `.json`), `meta_inspector.py` (sygnatury binarne *magic bytes*, EXIF/GPS/XMP oraz bezstratne czyszczenie metadanych).
+  - **Kod i generatory:** generatory kodów QR (`qr_generator.py`, ISO/IEC 18004) i kodów kreskowych (`barcode.py`).
+  - **Notatki i produktywność:** wielokartowy `notebook.py` oraz offline’owy planer Markdown i checklist `notes_planner.py`.
+  - **Pulpit i skróty:** `site_launcher.py` (1–100 witryn online/offline), `wallpaper_manager.py`, wektorowe wygaszacze ekranu (`screensavers.py`).
+- **Czas, astronomia, poradniki i rozrywka:** rozbudowany kalkulator dnia słonecznego NOAA, fazy Księżyca, strefy czasowe, słownik EN-PL z auto-wykrywaniem podmodułów w `guide/dictionary/`, metronom studyjny, analizator aktywności `activity_analyzer.py`, planer foto/astro oraz gry offline.
+- **Diagnostyka (`raport_saks.py`):** lokalny generator raportu środowiska gotowy do zgłoszenia na GitHub Issues (z wyłączeniem haseł i `SAKS_SESSION_KEY`).
+- **Wymagania i licencje:** Python 3.11 lub nowszy (zalecany Python 3.15) z biblioteką `tkinter` na Windows, Linux i macOS; start przez `login.py` (`setup.py` tworzy ustawienia w `data/config/saks_config.json`). Pełny system na licencji **GNU GPLv3** (`LICENSE`), wybrane samodzielne moduły na licencji **MIT** w Centrum pobierania na `kajotte-studio.com`.
+- **Pełny przegląd projektów:** [Przegląd projektów SAKS Beta 1.1 (PL)](https://kajotte-studio.com/saks_v11_pl.html).
 
 ## [1.0.0] - 2026-12
 
 ### (EN) Added
-- Established the core cross-platform shell: startup login panel (`login.py`), interactive installer (`setup.py`), PL/EN localization (`login_pl.py`, `login_en.py`), and structured `FileNotFoundError` handling.
-- Introduced the dual-licensing model: full SAKS Beta under **GNU GPLv3** (GitHub Releases) and standalone `login.py` module under the **MIT License** (Download Center on `kajotte-studio.com`).
-- Release documentation: [SAKS Beta 1.0 Release Notes (EN)](https://kajotte-studio.com/saks_v1_en.html).
+- **Main entry launcher (`login.py`):** integrated startup script that validates `saks_config.json`, launches the `setup.py` wizard when unconfigured, and runs via `python login.py`.
+- **Dual-language support (PL/EN):** automatic routing to `login_pl.py` or `login_en.py` based on user preferences.
+- **Interactive setup wizard (`setup.py`):** guided installer creating the directory structure and hashing user credentials securely (`PBKDF2-HMAC-SHA256`).
+- **`kajotte-studio-tools` integration:** standardized console text styling without raw ANSI escape code clutter (`pip install kajotte-studio-tools`).
+- **Resilient I/O architecture:** graceful exception handling for missing files and system errors (`FileNotFoundError`, `OSError`).
+- **Dual licensing model:** complete SAKS Beta under **GNU GPLv3**, standalone login module under the **MIT License** in the Download Center.
+- **Links:** [SAKS Homepage (EN)](https://kajotte-studio.com/saks_en.html) | [Release 1.0 Dossier (EN)](https://kajotte-studio.com/saks_v1_en.html).
 
 ### (PL) Dodano
-- Utworzono wieloplatformowy fundament systemu: startowy panel logowania (`login.py`), interaktywny konfigurator (`setup.py`), obsługę języków PL/EN (`login_pl.py`, `login_en.py`) oraz bezpieczne przechwytywanie wyjątków `FileNotFoundError`.
-- Wprowadzono podwójny model dystrybucji: pełny, zintegrowany SAKS Beta na licencji **GNU GPLv3** (GitHub Releases) oraz samodzielny moduł logowania `login.py` na licencji **MIT** (Centrum pobierania na `kajotte-studio.com`).
-- Dokumentacja wydania: [Opis wydania SAKS Beta 1.0 (PL)](https://kajotte-studio.com/saks_v1_pl.html).
+- **Główny launcher (`login.py`):** zintegrowany punkt startowy sprawdzający obecność `saks_config.json`, uruchamiający instalator `setup.py` przy braku ustawień (start poleceniem `python login.py`).
+- **Wsparcie dwujęzyczne (PL/EN):** automatyczne przekierowanie do `login_pl.py` lub `login_en.py` na podstawie wybranego języka.
+- **Interaktywny konfigurator (`setup.py`):** krok po kroku przygotowuje strukturę katalogów oraz bezpiecznie generuje poświadczenia użytkownika (`PBKDF2-HMAC-SHA256`).
+- **Integracja z `kajotte-studio-tools`:** bezpieczne formatowanie komunikatów w konsoli bez podwójnych lub surowych kodów ANSI (`pip install kajotte-studio-tools`).
+- **Odporna obsługa błędów:** stabilne przechwytywanie wyjątków wejścia/wyjścia (`FileNotFoundError`, `OSError`).
+- **Model dystrybucji:** pełny system SAKS Beta na licencji **GNU GPLv3**, samodzielny moduł logowania na licencji **MIT** w Centrum pobierania.
+- **Odnośniki:** [Strona projektu SAKS (PL)](https://kajotte-studio.com/saks_pl.html) | [Szczegółowa karta wydania 1.0 (PL)](https://kajotte-studio.com/saks_v1_pl.html).
