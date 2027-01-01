@@ -283,6 +283,10 @@ def _extract_dn(rdn_seq) -> str:
 def inspect_tls(host: str, port: int = 443, timeout: float = 6.0) -> dict:
     """Pobiera publiczny certyfikat SSL/TLS i parametry połączenia."""
     ctx = ssl.create_default_context()
+    if hasattr(ctx, "minimum_version") and hasattr(ssl, "TLSVersion"):
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    else:
+        ctx.options |= ssl.OP_NO_TLSv1 | ssl.OP_NO_TLSv1_1
     with socket.create_connection((host, port), timeout=timeout) as raw_sock:
         with ctx.wrap_socket(raw_sock, server_hostname=host) as tls_sock:
             cert = tls_sock.getpeercert()
