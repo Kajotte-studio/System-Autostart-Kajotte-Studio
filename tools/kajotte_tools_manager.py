@@ -1527,7 +1527,7 @@ class AnsiTerminalView:
             elif 40 <= c <= 47:
                 self.bg = ANSI_STD_BG[c - 40]
             elif 100 <= c <= 107:
-                self.bg = ANSI_BRIGHT_BG[c - 100]
+                self.bg = ANSI_BRIGHT_BG[c - 107]
             elif c == 49:
                 self.bg = None
             elif c in (38, 48):
@@ -1751,12 +1751,20 @@ def run_gui(initial_repo_url: str = "", initial_lang: str = "pl") -> None:
                     arrowcolor=THEME["text_muted"],
                 )
 
-        def _make_btn(self, parent, command, primary: bool = False) -> tk.Button:
-            bg = THEME["accent"] if primary else THEME["bg_card"]
+        def _make_btn(
+            self,
+            parent,
+            command,
+            primary: bool = False,
+            text: str = "",
+            bg_override: str = "",
+        ) -> tk.Button:
+            bg = THEME["accent"] if primary else (bg_override or THEME["bg_card"])
             hover = THEME["accent_hover"] if primary else THEME["border"]
             fg = "#ffffff" if primary else THEME["text_main"]
             btn = tk.Button(
                 parent,
+                text=text,
                 command=command,
                 bg=bg,
                 fg=fg,
@@ -2352,6 +2360,9 @@ def run_gui(initial_repo_url: str = "", initial_lang: str = "pl") -> None:
                 ).pack(anchor="w", pady=8)
                 return
 
+            open_txt = self._t("btn_open")
+            copy_txt = self._t("btn_copy_url")
+
             for label, url, src_txt in entries:
                 card = tk.Frame(
                     self.links_inner, bg=THEME["bg_card"], highlightbackground=THEME["border"], highlightthickness=1
@@ -2360,16 +2371,29 @@ def run_gui(initial_repo_url: str = "", initial_lang: str = "pl") -> None:
 
                 btns = tk.Frame(card, bg=THEME["bg_card"])
                 btns.pack(side="right", padx=10, pady=8)
-                self._make_btn(btns, lambda u=url: self._open_url(u), primary=(label == "Repository")).pack(
-                    side="right", padx=(6, 0)
-                )
-                self._make_btn(btns, lambda u=url: self._copy_url(u)).pack(side="right")
+
+                is_primary = label == "Repository"
+                self._make_btn(
+                    btns,
+                    lambda u=url: self._open_url(u),
+                    primary=is_primary,
+                    text=open_txt,
+                    bg_override="" if is_primary else THEME["bg_panel"],
+                ).pack(side="right", padx=(6, 0))
+                self._make_btn(
+                    btns,
+                    lambda u=url: self._copy_url(u),
+                    text=copy_txt,
+                    bg_override=THEME["bg_panel"],
+                ).pack(side="right")
 
                 txt = tk.Frame(card, bg=THEME["bg_card"])
                 txt.pack(side="left", fill="x", expand=True, padx=12, pady=6)
                 tk.Label(txt, text=label, bg=THEME["bg_card"], fg=THEME["accent_soft"], font=("Segoe UI", 10, "bold"), anchor="w").pack(fill="x")
                 tk.Label(txt, text=src_txt, bg=THEME["bg_card"], fg=THEME["text_muted"], font=("Segoe UI", 8), anchor="w").pack(fill="x")
-                tk.Label(txt, text=url, bg=THEME["bg_card"], fg=THEME["text_main"], font=("Consolas", 8), anchor="w").pack(fill="x")
+                url_lbl = tk.Label(txt, text=url, bg=THEME["bg_card"], fg=THEME["text_main"], font=("Consolas", 8), anchor="w", justify="left")
+                url_lbl.pack(fill="x")
+                url_lbl.bind("<Configure>", lambda e, w=url_lbl: self._update_wrap(w, e.width, 6))
 
         def _populate_api_tree(self) -> None:
             self.api_tree.delete(*self.api_tree.get_children())
