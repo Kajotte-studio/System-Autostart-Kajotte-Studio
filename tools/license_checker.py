@@ -111,7 +111,7 @@ AUTHOR_META_CONTENT_FIRST_RE = re.compile(
     r"""<meta\b[^>]{0,300}\bcontent\s*=\s*["']([^"']{1,200})["'][^>]{0,300}\bname\s*=\s*["']author["']""",
     re.IGNORECASE,
 )
-AUTHOR_TRAIL_RE = re.compile(r"""(?:[ \t]*(?:\*/|-->|\?>|\"\"\"|'''))+[ \t]*$""")
+AUTHOR_TRAIL_RE = re.compile(r"""(?:[ \t]*(?:\*/|--!?>|\?>|\"\"\"|'''))+[ \t]*$""")
 
 STATUS_ORDER = {
     "MISMATCH": 0,
