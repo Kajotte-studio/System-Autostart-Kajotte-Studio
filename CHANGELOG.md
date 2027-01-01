@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+# Dziennik zmian
+
+Wszystkie istotne zmiany w projekcie **System Autostart Kajotte Studio (SAKS Beta)** są dokumentowane w tym pliku.
+
+Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [Semantyczne wersjonowanie](https://semver.org/lang/pl/).
+
+---
+
+## [1.2.1] - 2027-01-01
+
+### Fixed (EN)
+- Fixed missing text labels on the **Open** and **Copy** buttons inside link cards in the **GitHub & PyPI Links** tab of `tools/kajotte_tools_manager.py`.
+- Added automatic text wrapping (`wraplength`) for long URLs in link cards and improved button background contrast for narrower window widths.
+
+### Poprawiono (PL)
+- Naprawiono brakujące etykiety na przyciskach **Otwórz** i **Kopiuj** na kartach w zakładce **Linki z GitHub i PyPI** w module `tools/kajotte_tools_manager.py`.
+- Dodano automatyczne zawijanie (`wraplength`) długich adresów URL na kartach linków oraz poprawiono kontrast tła przycisków dla węższego okna.
+
+---
+
 ## [1.2.0] - 2026-12-31
 
 ### Added
@@ -22,14 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   - `version_data.APP_VERSION` in `system_autostart.py`
   - `math` in `tools/qr_generator.py` and `tools/screensaver/starfield.py`
   - `random` in `tools/screensaver/lorenz.py`
-
----
-
-# Dziennik zmian (Wersja Polska)
-
-Wszystkie istotne zmiany w projekcie **System Autostart Kajotte Studio (SAKS Beta)** są dokumentowane w tym pliku.
-
-Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [Semantyczne wersjonowanie](https://semver.org/lang/pl/).
 
 ---
 
