@@ -16,11 +16,11 @@ Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), 
 
 ## [1.2.1] - 2027-01-01
 
-### Fixed (EN)
+### Fixed
 - Fixed missing text labels on the **Open** and **Copy** buttons inside link cards in the **GitHub & PyPI Links** tab of `tools/kajotte_tools_manager.py`.
 - Added automatic text wrapping (`wraplength`) for long URLs in link cards and improved button background contrast for narrower window widths.
 
-### Poprawiono (PL)
+### Poprawiono
 - Naprawiono brakujące etykiety na przyciskach **Otwórz** i **Kopiuj** na kartach w zakładce **Linki z GitHub i PyPI** w module `tools/kajotte_tools_manager.py`.
 - Dodano automatyczne zawijanie (`wraplength`) długich adresów URL na kartach linków oraz poprawiono kontrast tła przycisków dla węższego okna.
 
