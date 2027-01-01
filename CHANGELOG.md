@@ -10,6 +10,26 @@
 
 (PL) Format opiera się na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), a projekt stosuje [Semantyczne wersjonowanie](https://semver.org/lang/pl/).
 
+## (EN) [Unreleased] / (PL) [Niewydany]
+
+### (EN) Added
+-
+
+### (PL) Dodano
+-
+
+### (EN) Changed
+-
+
+### (PL) Zmieniono
+-
+
+### (EN) Fixed
+-
+
+### (PL) Poprawiono
+-
+
 ## [1.3.0] - 2027-01-01
 
 ### (EN) Security
