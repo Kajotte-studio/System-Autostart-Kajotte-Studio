@@ -32,6 +32,12 @@
 ### (PL) Poprawiono
 -
 
+### (EN) Removed
+- Removed square graphics (1:1) from the main repository to reduce package size. They have been moved to the [SAKS Beta Download Center](https://kajotte-studio.com/saks_download_en.html) and are available under the MIT license (ideal for mobile devices and avatars).
+
+### (PL) Usunięte
+- Usunięto kwadratowe grafiki (1:1) z głównego repozytorium w celu zmniejszenia rozmiaru paczki. Grafiki zostały przeniesione do [Centrum Pobierania SAKS Beta](https://kajotte-studio.com/saks_download_pl.html) i są tam dostępne na licencji MIT (świetnie sprawdzają się m.in. na telefonach oraz jako avatary).
+
 ## [1.3.0] - 2027-01-01
 
 ### (EN) Security
